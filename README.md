@@ -4,6 +4,14 @@
 
 [Website · English](https://unknowusertest.github.io/rust-bittorrent/) · [Сайт · Русский](https://unknowusertest.github.io/rust-bittorrent/ru/) · [GitHub](https://github.com/unknowusertest/rust-bittorrent)
 
+## Скачать / Download
+
+- [Windows x64 — rusttorrentclient-windows-x64.exe](https://github.com/unknowusertest/rust-bittorrent/releases/download/v0.1.0/rusttorrentclient-windows-x64.exe)
+- [Linux x64 — rusttorrentclient-linux-x64](https://github.com/unknowusertest/rust-bittorrent/releases/download/v0.1.0/rusttorrentclient-linux-x64)
+- [macOS arm64 — rusttorrentclient-macos-arm64](https://github.com/unknowusertest/rust-bittorrent/releases/download/v0.1.0/rusttorrentclient-macos-arm64)
+
+Linux/macOS: after downloading, run `chmod +x <file>` if the executable bit was not preserved.
+
 **Язык / Language:** [ru](#ru) · [en](#en)
 
 ![rusttorrentclient main window](screenshots/flat-dark.png)
