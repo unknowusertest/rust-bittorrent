@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>rusttorrentclient — лёгкий торрент-клиент для Windows на Rust</title>
+    <title>rusttorrentclient — лёгкий торрент-клиент для Windows, Linux и macOS на Rust</title>
     <meta
       name="description"
-      content="Бесплатный торрент-клиент с открытым исходным кодом для Windows. .torrent, magnet-ссылки и прямые HTTP(S)-загрузки в одном портативном приложении на Rust. Без рекламы и телеметрии."
+      content="Бесплатный торрент-клиент с открытым исходным кодом для Windows, Linux и macOS. .torrent, magnet-ссылки и прямые HTTP(S)-загрузки в одном портативном приложении на Rust. Без рекламы и телеметрии."
     />
     <meta
       name="keywords"
-      content="rusttorrentclient, торрент-клиент для Windows, торрент-клиент на Rust, портативный торрент-клиент, скачать торрент, magnet, HTTP загрузчик, открытый исходный код, Tauri, librqbit"
+      content="rusttorrentclient, торрент-клиент для Windows, Linux и macOS, торрент-клиент на Rust, портативный торрент-клиент, скачать торрент, magnet, HTTP загрузчик, открытый исходный код, Tauri, librqbit"
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#09110d" />
@@ -43,10 +43,10 @@
     <meta property="og:site_name" content="rusttorrentclient" />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:locale:alternate" content="en_US" />
-    <meta property="og:title" content="rusttorrentclient — BitTorrent для Windows на Rust" />
+    <meta property="og:title" content="rusttorrentclient — BitTorrent для компьютера на Rust" />
     <meta
       property="og:description"
-      content="Торренты, magnet-ссылки и прямые HTTP(S)-загрузки в одном лёгком портативном приложении для Windows. Открытый код. Без рекламы и телеметрии."
+      content="Торренты, magnet-ссылки и прямые HTTP(S)-загрузки в одном лёгком портативном приложении для компьютера. Открытый код. Без рекламы и телеметрии."
     />
     <meta property="og:url" content="https://unknowusertest.github.io/rust-bittorrent/ru/" />
     <meta
@@ -57,10 +57,10 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="rusttorrentclient — BitTorrent для Windows, написанный на Rust. Главное окно с демонстрационными загрузками."
+      content="rusttorrentclient — BitTorrent для компьютера, написанный на Rust. Главное окно с демонстрационными загрузками."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="rusttorrentclient — торрент-клиент для Windows на Rust" />
+    <meta name="twitter:title" content="rusttorrentclient — торрент-клиент для Windows, Linux и macOS на Rust" />
     <meta
       name="twitter:description"
       content="Бесплатно, с открытым кодом и без установки. Торренты, magnet и HTTP(S)-загрузки без рекламы и телеметрии."
@@ -86,12 +86,12 @@
             "@id": "https://unknowusertest.github.io/rust-bittorrent/#app",
             "name": "rusttorrentclient",
             "alternateName": "rust-bittorrent",
-            "description": "Лёгкий портативный торрент-клиент и загрузчик по прямым HTTP(S)-ссылкам для Windows, написанный на Rust с Tauri 2, Svelte 5 и librqbit.",
+            "description": "Лёгкий портативный торрент-клиент и загрузчик по прямым HTTP(S)-ссылкам для Windows, Linux и macOS, написанный на Rust с Tauri 2, Svelte 5 и librqbit.",
             "url": "https://unknowusertest.github.io/rust-bittorrent/ru/",
             "sameAs": ["https://github.com/unknowusertest/rust-bittorrent"],
             "applicationCategory": "UtilitiesApplication",
             "applicationSubCategory": "BitTorrent client",
-            "operatingSystem": "Windows 10, Windows 11 (x64)",
+            "operatingSystem": "Windows 10, Windows 11, Linux, macOS",
             "softwareVersion": "0.1.0",
             "license": "https://www.apache.org/licenses/LICENSE-2.0",
             "isAccessibleForFree": true,
@@ -130,7 +130,7 @@
                 "name": "Это портативный торрент-клиент?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Да. Сборка для Windows — один исполняемый файл без установщика. Рабочие данные лежат в rust-torrent-data рядом с приложением; если папка недоступна для записи, используется LocalAppData."
+                  "text": "Да. В Windows сборка — один исполняемый файл без установщика; в Linux и macOS приложение также собирается в один исполняемый файл. Рабочие данные лежат в rust-torrent-data рядом с приложением; если папка недоступна для записи, используется системный каталог данных."
                 }
               },
               {
@@ -151,10 +151,18 @@
               },
               {
                 "@type": "Question",
-                "name": "Какие версии Windows поддерживаются?",
+                "name": "Какие платформы поддерживаются?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Windows 10 и Windows 11 x64. Приложение использует Tauri и WebView2, поэтому требуется Microsoft Edge WebView2 Runtime; обычно он уже установлен."
+                  "text": "Сборка для Windows 10/11 x64 проверена локально. Сборки для Linux и macOS проверяются в GitHub Actions; ручное тестирование этих систем ещё предстоит. В Windows используется WebView2, в Linux — WebKitGTK 4.1, в macOS — WKWebView."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Шифрует ли rusttorrentclient трафик пиров?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Пока нет. Шифрование пиров MSE/PE отсутствует в librqbit 9.1.0; апстрим-пул-реквест #633 ещё открыт, поэтому приложение не патчит движок. Транспорт TCP и uTP включён."
                 }
               },
               {
@@ -201,8 +209,8 @@
       <section class="hero">
         <div class="container hero-grid">
           <div class="hero-copy">
-            <p class="eyebrow">Открытый код · Windows x64 · Портативный</p>
-            <h1>BitTorrent для Windows, <span class="accent">написанный на Rust.</span></h1>
+            <p class="eyebrow">Открытый код · Windows · Linux · macOS · Портативный</p>
+            <h1>BitTorrent для компьютера, <span class="accent">написанный на Rust.</span></h1>
             <p class="lead">
               <strong>rusttorrentclient</strong> — лёгкий настольный клиент для
               <code class="inline">.torrent</code>, magnet-ссылок и прямых HTTP(S)-загрузок.
@@ -273,8 +281,9 @@
               </div>
               <h3>Ядро на Rust и портативный запуск</h3>
               <p>
-                Нативный движок librqbit и HTTP-клиент на reqwest под интерфейсом Tauri 2 и
-                Svelte 5. Один exe, без установки; настройки лежат рядом с приложением.
+                Нативный движок librqbit с TCP + uTP и HTTP-клиент на reqwest под интерфейсом
+                Tauri 2 и Svelte 5. Один исполняемый файл, без установки; настройки лежат рядом с
+                приложением.
               </p>
             </article>
 
@@ -302,7 +311,7 @@
               <p>
                 У каждой новой загрузки своя папка. У существующего торрента нажмите на
                 обведённый путь в таблице, чтобы перенести файлы в пустую папку; иконка папки
-                открывает проводник.
+                открывает системный файловый менеджер.
               </p>
             </article>
 
@@ -444,7 +453,7 @@
           <dl class="facts">
             <div class="fact">
               <dt>Платформа</dt>
-              <dd>Windows 10 / 11, x64</dd>
+              <dd>Windows 10 / 11 · Linux · macOS</dd>
             </div>
             <div class="fact">
               <dt>Поставка</dt>
@@ -452,7 +461,7 @@
             </div>
             <div class="fact">
               <dt>Среда</dt>
-              <dd>Microsoft Edge WebView2</dd>
+              <dd>WebView2 · WebKitGTK 4.1 · WKWebView</dd>
             </div>
             <div class="fact">
               <dt>Стек</dt>
@@ -476,18 +485,19 @@
             <p class="eyebrow">Сборка из исходников</p>
             <h2>Запустите локально</h2>
             <p class="lead">
-              Нужны Node.js, npm, Rust и зависимости Tauri для Windows.
+              Нужны Node.js, npm, Rust и зависимости Tauri для вашей операционной системы.
             </p>
           </div>
 <pre class="code-block"><code>git clone https://github.com/unknowusertest/rust-bittorrent.git
-cd rust-bittorrent\apps\desktop
+cd rust-bittorrent/apps/desktop
 npm ci
 npm run build:exe</code></pre>
           <p class="code-note">
             Портативная сборка появится в
-            <code class="inline">target\release\rusttorrentclient.exe</code>. Проверить backend
-            можно командой <code class="inline">cargo test --workspace</code> из корня
-            репозитория.
+            <code class="inline">target/release/rusttorrentclient.exe</code> в Windows или
+            <code class="inline">target/release/rusttorrentclient</code> в Linux/macOS. Проверить
+            backend можно командой <code class="inline">cargo test --workspace</code> из корня
+            репозитория. В Linux заранее установите зависимости Tauri из README.
           </p>
         </div>
       </section>
@@ -512,9 +522,10 @@ npm run build:exe</code></pre>
               <summary>Это портативный торрент-клиент?</summary>
               <div class="faq-body">
                 <p>
-                  Да. Сборка для Windows — один исполняемый файл без установщика. Рабочие данные
+                  Да. В Windows сборка — один исполняемый файл без установщика; в Linux и
+                  macOS приложение также собирается в один исполняемый файл. Рабочие данные
                   лежат в <code class="inline">rust-torrent-data</code> рядом с приложением; если
-                  папка недоступна для записи, используется LocalAppData.
+                  папка недоступна для записи, используется системный каталог данных.
                 </p>
               </div>
             </details>
@@ -540,11 +551,21 @@ npm run build:exe</code></pre>
               </div>
             </details>
             <details class="faq-item">
-              <summary>Какие версии Windows поддерживаются?</summary>
+              <summary>Какие платформы поддерживаются?</summary>
               <div class="faq-body">
                 <p>
-                  Windows 10 и Windows 11 x64. Приложение использует Tauri и WebView2, поэтому
-                  требуется Microsoft Edge WebView2 Runtime; обычно он уже установлен.
+                  Сборка для Windows 10/11 x64 проверена локально. Сборки для Linux и macOS
+                  проверяются в GitHub Actions; ручное тестирование этих систем ещё предстоит.
+                  В Windows используется WebView2, в Linux — WebKitGTK 4.1, в macOS — WKWebView.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Шифрует ли rusttorrentclient трафик пиров?</summary>
+              <div class="faq-body">
+                <p>
+                  Пока нет. Шифрование пиров MSE/PE отсутствует в librqbit 9.1.0; апстрим-пул-реквест
+                  #633 ещё открыт, поэтому приложение не патчит движок. Транспорт TCP и uTP включён.
                 </p>
               </div>
             </details>

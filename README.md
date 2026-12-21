@@ -1,6 +1,6 @@
 # rusttorrentclient
 
-**BitTorrent for Windows, written in Rust.** A lightweight, portable client for `.torrent` files, magnet links and direct HTTP(S) downloads.
+**BitTorrent for desktop, written in Rust.** A lightweight, portable client for `.torrent` files, magnet links and direct HTTP(S) downloads — with Windows, Linux and macOS builds.
 
 [Website · English](https://unknowusertest.github.io/rust-bittorrent/) · [Сайт · Русский](https://unknowusertest.github.io/rust-bittorrent/ru/) · [GitHub](https://github.com/unknowusertest/rust-bittorrent)
 
@@ -12,9 +12,9 @@
 
 ## ru
 
-### rusttorrentclient — лёгкий торрент-клиент для Windows на Rust
+### rusttorrentclient — лёгкий торрент-клиент для Windows, Linux и macOS на Rust
 
-**Портативный BitTorrent-клиент и загрузчик файлов по прямым HTTP(S)-ссылкам для Windows.** Один `.exe`, без установки, без рекламы, без телеметрии и без встроенного каталога раздач. Внутри одного окна — интерфейс на Tauri 2 + Svelte 5, движок торрентов `librqbit` и HTTP-загрузчик `reqwest`.
+**Портативный BitTorrent-клиент и загрузчик файлов по прямым HTTP(S)-ссылкам для Windows, Linux и macOS.** Один исполняемый файл, без установки, без рекламы, без телеметрии и без встроенного каталога раздач. Внутри одного окна — интерфейс на Tauri 2 + Svelte 5, движок торрентов `librqbit` и HTTP-загрузчик `reqwest`.
 
 [Сайт на русском](https://unknowusertest.github.io/rust-bittorrent/ru/) · [English version](#en)
 
@@ -22,8 +22,9 @@
 
 - **Три источника загрузок в одном окне.** `.torrent`-файлы, magnet-ссылки и прямые HTTP(S)-ссылки на файлы. Можно создать `.torrent` и magnet-ссылку из файла или папки и сразу начать раздачу.
 - **Нативное ядро на Rust.** Торрент-движок `librqbit` и HTTP-клиент `reqwest` работают под компактной оболочкой Tauri 2. Один портативный исполняемый файл, без установщика.
+- **TCP и uTP.** Пиры принимаются и подключаются по TCP и uTP на одном порту; исходящие соединения отдают приоритет TCP и переключаются на uTP, если TCP не успел подключиться.
 - **Перетаскивание `.torrent`.** Перетащите один или несколько файлов в область загрузок — они сразу добавляются и начинают скачиваться. Для неподходящих файлов и случайного drop показывается понятное сообщение.
-- **Свои папки и перенос готовых загрузок.** У каждой новой загрузки своя папка. Можно выбрать собственную директорию, в том числе на другом диске. У существующего торрента путь меняется прямо из таблицы: обведённое поле открывает выбор пустой папки, файлы переносятся, а пауза или активное состояние сохраняются. Иконка папки открывает текущий каталог в Проводнике.
+- **Свои папки и перенос готовых загрузок.** У каждой новой загрузки своя папка. Можно выбрать собственную директорию, в том числе на другом диске. У существующего торрента путь меняется прямо из таблицы: обведённое поле открывает выбор пустой папки, файлы переносятся, а пауза или активное состояние сохраняются. Иконка папки открывает текущий каталог в системном файловом менеджере.
 - **Докачка и восстановление.** Пауза и продолжение в любой момент. HTTP-загрузки используют `Range`/`If-Range` и продолжаются с сохранённого `.part`. Торренты сохраняют сессию и fastresume. После перезапуска или аварийного завершения процесса прерванные загрузки восстанавливаются; активные HTTP-загрузки возвращаются на паузе с фактическим размером `.part`.
 - **Один экземпляр приложения.** Повторный запуск не создаёт второе окно и вторую сессию: он показывает уже открытое окно.
 - **Удобная работа с большими списками.** Категории с раскрывающимся деревом загрузок (до 7 видимых строк с внутренней прокруткой), поиск по названию, выбор строки, мультивыбор и массовые действия «Старт» / «Пауза» / «Удалить». Выбранная категория и раскрытые ветки запоминаются между запусками.
@@ -46,26 +47,28 @@
 
 #### Системные требования и данные
 
-- Windows 10 или Windows 11, x64.
-- Microsoft Edge WebView2 Runtime — обычно уже установлен в Windows 10/11.
-- Установка не требуется: запустите `rusttorrentclient.exe`.
-- Настройки, категории, сессия, fastresume и DHT хранятся в `rust-torrent-data/` рядом с `.exe`; если туда нельзя писать, используется `%LOCALAPPDATA%\rust-torrent`.
+- Windows 10 или Windows 11, x64 — сборка проверена локально. Сборки для Linux и macOS проходят в GitHub Actions.
+- Windows: Microsoft Edge WebView2 Runtime. Linux: WebKitGTK 4.1 и Ayatana AppIndicator. macOS: встроенный WKWebView.
+- Установка не требуется: запустите `rusttorrentclient.exe` в Windows или `rusttorrentclient` в Linux/macOS.
+- Настройки, категории, сессия, fastresume и DHT хранятся в `rust-torrent-data/` рядом с исполняемым файлом; если туда нельзя писать, используется системный каталог данных (`%LOCALAPPDATA%\rust-torrent` в Windows, `$XDG_DATA_HOME/rust-torrent` или `~/.local/share/rust-torrent` в Linux, `~/Library/Application Support/rust-torrent` в macOS).
 - Незавершённые прямые загрузки хранятся в файлах с суффиксом `.part` рядом с итоговыми файлами.
-- По умолчанию загрузки сохраняются в `%USERPROFILE%\Downloads\rusttorrentclient`; общую папку можно изменить в окне.
+- По умолчанию загрузки сохраняются в системную папку загрузок (`Downloads/rusttorrentclient`); общую папку можно изменить в окне.
 
 #### Сборка из исходников
 
 Нужны Rust 1.94+ и Node.js 22.12+.
 
-```powershell
+```text
 git clone https://github.com/unknowusertest/rust-bittorrent.git
-cd rust-bittorrent\apps\desktop
+cd rust-bittorrent/apps/desktop
 npm ci
 npm run check
 npm run build:exe
 ```
 
-Готовая портативная сборка появится в `target\release\rusttorrentclient.exe`.
+Готовая портативная сборка появится в `target/release/rusttorrentclient.exe` (Windows) или `target/release/rusttorrentclient` (Linux/macOS).
+
+Для сборки в Linux заранее установите зависимости Tauri: `libwebkit2gtk-4.1-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`, `patchelf`, `libssl-dev`, `libxdo-dev`. CI-матрица `.github/workflows/cross-platform.yml` собирает приложение в Windows, Linux и macOS.
 
 ```powershell
 # из корня репозитория
@@ -77,8 +80,8 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 
 #### Ограничения версии 0.1
 
-- Только Windows x64. Загрузки идут, пока приложение запущено, в том числе в трее.
-- uTP и шифрование пиров не включены; v2-only magnet-ссылки не поддерживаются.
+- Проверенная платформа — Windows x64. Сборки Linux и macOS проходят в CI, но ручное тестирование этих ОС ещё предстоит. Загрузки идут, пока приложение запущено, в том числе в трее.
+- Транспорт — TCP + uTP. Шифрования пиров MSE/PE в librqbit 9.1.0 пока нет: [апстрим-пул-реквест #633](https://github.com/ikatson/rqbit/pull/633) ещё открыт, поэтому собственный патч движка не добавлялся. v2-only magnet-ссылки не поддерживаются.
 - Прямая HTTP(S)-загрузка — один файл без cookies и авторизации; имя берётся из URL. Докачка зависит от поддержки `Range` сервером.
 - Создание торрента доступно из одного файла или папки; раздача идёт, пока приложение запущено и загрузка не удалена.
 - Нет ограничения скорости, выбора отдельных файлов, сортировки таблицы и управления набором категорий.
@@ -94,9 +97,9 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 
 ## en
 
-### rusttorrentclient — a lightweight BitTorrent client for Windows, written in Rust
+### rusttorrentclient — a lightweight BitTorrent client for Windows, Linux and macOS, written in Rust
 
-**A portable BitTorrent client and direct HTTP(S) downloader for Windows.** One `.exe`, no installer, no ads, no telemetry and no bundled content catalog. A Tauri 2 + Svelte 5 interface sits over the `librqbit` BitTorrent engine and the `reqwest` HTTP client.
+**A portable BitTorrent client and direct HTTP(S) downloader for Windows, Linux and macOS.** One executable, no installer, no ads, no telemetry and no bundled content catalog. A Tauri 2 + Svelte 5 interface sits over the `librqbit` BitTorrent engine and the `reqwest` HTTP client.
 
 [English website](https://unknowusertest.github.io/rust-bittorrent/) · [Русская версия](#ru)
 
@@ -104,8 +107,9 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 
 - **Three download sources in one window.** `.torrent` files, magnet links and direct HTTP(S) file URLs. You can also create a `.torrent` and magnet link from a file or folder and start seeding right away.
 - **A native Rust core.** The `librqbit` BitTorrent engine and `reqwest` HTTP client run inside a compact Tauri 2 shell. One portable executable, no installer.
+- **TCP and uTP.** Peers are accepted and dialed over TCP and uTP on the same port; outgoing connections prefer TCP and fall back to uTP when TCP does not connect in time.
 - **Drag-and-drop `.torrent` files.** Drop one or several files onto the download area and they are added and started immediately. Unsupported files and accidental drops get a clear message.
-- **Your folders and movable downloads.** Every new download gets its own folder. You can pick a custom directory, including one on another drive. For an existing torrent, change the path from the table: the outlined field opens an empty-folder picker, files are moved and the paused or active state is preserved. The folder icon opens the current directory in Explorer.
+- **Your folders and movable downloads.** Every new download gets its own folder. You can pick a custom directory, including one on another drive. For an existing torrent, change the path from the table: the outlined field opens an empty-folder picker, files are moved and the paused or active state is preserved. The folder icon opens the current directory in the system file manager.
 - **Resume and recovery.** Pause and resume any time. HTTP downloads use `Range`/`If-Range` and continue from saved `.part` bytes. Torrents keep their session and fastresume. After a restart or a forced shutdown, interrupted work is restored; active HTTP downloads come back paused with the actual `.part` size.
 - **Single instance.** Launching the app again does not create a second window or session; it brings the existing window to the front.
 - **Large lists stay manageable.** Categories with an expandable download tree (up to seven visible rows with inner scrolling), search by name, row selection, multi-select and bulk Start / Pause / Delete actions. The active category and expanded branches are remembered between launches.
@@ -128,26 +132,28 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 
 #### Requirements and local data
 
-- Windows 10 or Windows 11, x64.
-- Microsoft Edge WebView2 Runtime — normally already installed on Windows 10/11.
-- No installation: run `rusttorrentclient.exe`.
-- Settings, categories, session, fastresume and DHT state live in `rust-torrent-data/` beside the executable; if that directory is not writable, `%LOCALAPPDATA%\rust-torrent` is used.
+- Windows 10 or Windows 11, x64 — the build is verified locally. Linux and macOS builds run in GitHub Actions.
+- Windows: Microsoft Edge WebView2 Runtime. Linux: WebKitGTK 4.1 and Ayatana AppIndicator. macOS: system WKWebView.
+- No installation: run `rusttorrentclient.exe` on Windows or `rusttorrentclient` on Linux/macOS.
+- Settings, categories, session, fastresume and DHT state live in `rust-torrent-data/` beside the executable; if that directory is not writable, the system data directory is used (`%LOCALAPPDATA%\rust-torrent` on Windows, `$XDG_DATA_HOME/rust-torrent` or `~/.local/share/rust-torrent` on Linux, `~/Library/Application Support/rust-torrent` on macOS).
 - Unfinished direct downloads are stored as `.part` files next to their final destination.
-- By default downloads go to `%USERPROFILE%\Downloads\rusttorrentclient`; the general download folder can be changed in the app.
+- By default downloads go to the system Downloads folder (`Downloads/rusttorrentclient`); the general download folder can be changed in the app.
 
 #### Build from source
 
 Requires Rust 1.94+ and Node.js 22.12+.
 
-```powershell
+```text
 git clone https://github.com/unknowusertest/rust-bittorrent.git
-cd rust-bittorrent\apps\desktop
+cd rust-bittorrent/apps/desktop
 npm ci
 npm run check
 npm run build:exe
 ```
 
-The portable build is written to `target\release\rusttorrentclient.exe`.
+The portable build is written to `target/release/rusttorrentclient.exe` (Windows) or `target/release/rusttorrentclient` (Linux/macOS).
+
+On Linux, install the Tauri prerequisites first: `libwebkit2gtk-4.1-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`, `patchelf`, `libssl-dev`, `libxdo-dev`. The `.github/workflows/cross-platform.yml` CI matrix builds the app on Windows, Linux and macOS.
 
 ```powershell
 # from the repository root
@@ -159,8 +165,8 @@ Read more: [architecture](docs/architecture.md), [developer notes](docs/HANDOFF.
 
 #### Version 0.1 limitations
 
-- Windows x64 only. Downloads run while the app is open, including in the tray.
-- uTP and peer encryption are not enabled; v2-only magnet links are not supported.
+- The verified platform is Windows x64. Linux and macOS builds pass CI, but hands-on runtime testing on those systems is still pending. Downloads run while the app is open, including in the tray.
+- Transport is TCP + uTP. Peer encryption (MSE/PE) is not available in librqbit 9.1.0 yet: [upstream pull request #633](https://github.com/ikatson/rqbit/pull/633) is still open, so no custom engine patch was added. v2-only magnet links are not supported.
 - A direct HTTP(S) download is one file without cookies or authentication; its name comes from the URL. Resume depends on server support for `Range`.
 - Torrent creation works from one file or folder; seeding runs while the app is open and the download is not removed.
 - No speed limits, per-file selection, table sorting or custom category management.
