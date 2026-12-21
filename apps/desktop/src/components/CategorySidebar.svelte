@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { CategoryView, TorrentView } from '../lib/api';
   import { categoryName, locale, t } from '../lib/i18n';
+  import { CATEGORY_DRAG_MIME, hasCategoryDrag } from '../lib/categoryDrag';
 
   interface Props {
     categories: CategoryView[];
@@ -9,17 +10,54 @@
     selectedTorrentId: string | null;
     onSelect: (categoryId: string) => void;
     onSelectTorrent: (torrent: TorrentView) => void;
+    onDropTorrent: (torrentId: string, categoryId: string) => void | Promise<void>;
   }
 
-  let { categories, torrents, selected, selectedTorrentId, onSelect, onSelectTorrent }: Props =
-    $props();
+  let {
+    categories,
+    torrents,
+    selected,
+    selectedTorrentId,
+    onSelect,
+    onSelectTorrent,
+    onDropTorrent,
+  }: Props = $props();
 
   const TREE_ROW_HEIGHT = 30;
   const MAX_VISIBLE_TREE_ITEMS = 7;
   const TREE_LIST_PADDING = 2;
   const TREE_MAX_HEIGHT = `${TREE_ROW_HEIGHT * MAX_VISIBLE_TREE_ITEMS + TREE_LIST_PADDING * 2}px`;
 
-  let expanded = $state<Record<string, boolean>>({});
+  const EXPANDED_CATEGORIES_STORAGE_KEY = 'rusttorrentclient.expandedCategories';
+
+  function readExpandedCategories(): Record<string, boolean> {
+    const result: Record<string, boolean> = {};
+    try {
+      const raw = window.localStorage.getItem(EXPANDED_CATEGORIES_STORAGE_KEY);
+      const parsed: unknown = raw ? JSON.parse(raw) : null;
+      if (!Array.isArray(parsed)) return result;
+      for (const value of parsed) {
+        if (typeof value === 'string') result[value] = true;
+      }
+    } catch {
+      // Start with all branches collapsed if stored state is unavailable.
+    }
+    return result;
+  }
+
+  function storeExpandedCategories(next: Record<string, boolean>) {
+    try {
+      window.localStorage.setItem(
+        EXPANDED_CATEGORIES_STORAGE_KEY,
+        JSON.stringify(Object.keys(next).filter((categoryId) => next[categoryId])),
+      );
+    } catch {
+      // Expanded state still works for the current run.
+    }
+  }
+
+  let expanded = $state<Record<string, boolean>>(readExpandedCategories());
+  let dropCategoryId = $state<string | null>(null);
 
   const counts = $derived.by(() => {
     const result: Record<string, number> = { all: torrents.length };
@@ -46,8 +84,33 @@
   function toggleCategory(categoryId: string, hasChildren: boolean) {
     onSelect(categoryId);
     if (hasChildren) {
-      expanded = { ...expanded, [categoryId]: !expanded[categoryId] };
+      const next = { ...expanded, [categoryId]: !expanded[categoryId] };
+      expanded = next;
+      storeExpandedCategories(next);
     }
+  }
+
+  function handleCategoryDragOver(event: DragEvent, categoryId: string) {
+    if (!hasCategoryDrag(event.dataTransfer)) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+    dropCategoryId = categoryId;
+  }
+
+  function handleCategoryDragLeave(event: DragEvent, categoryId: string) {
+    const current = event.currentTarget;
+    const related = event.relatedTarget;
+    if (current instanceof Node && related instanceof Node && current.contains(related)) return;
+    if (dropCategoryId === categoryId) dropCategoryId = null;
+  }
+
+  function handleCategoryDrop(event: DragEvent, categoryId: string) {
+    if (!hasCategoryDrag(event.dataTransfer)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const torrentId = event.dataTransfer?.getData(CATEGORY_DRAG_MIME) ?? '';
+    dropCategoryId = null;
+    if (torrentId) void onDropTorrent(torrentId, categoryId);
   }
 </script>
 
@@ -95,19 +158,24 @@
         {@const children = torrentsByCategory[category.id] ?? []}
         {@const hasChildren = children.length > 0}
         {@const isExpanded = hasChildren && Boolean(expanded[category.id])}
+        {@const categoryLabel = categoryName(category.id, category.name, $locale)}
         <div class="category-branch">
           <button
             class="category-row category-row--nested"
             class:is-active={selected === category.id}
             class:is-expanded={isExpanded}
+            class:is-drop-target={dropCategoryId === category.id}
             type="button"
             aria-pressed={selected === category.id}
             aria-expanded={hasChildren ? isExpanded : false}
             aria-controls={hasChildren ? `category-tree-${category.id}` : undefined}
-            title={$t('sidebar.showCategoryTitle', {
-              category: categoryName(category.id, category.name, $locale),
-            })}
+            title={dropCategoryId === category.id
+              ? $t('sidebar.dropCategoryTitle', { category: categoryLabel })
+              : $t('sidebar.showCategoryTitle', { category: categoryLabel })}
             onclick={() => toggleCategory(category.id, hasChildren)}
+            ondragover={(event) => handleCategoryDragOver(event, category.id)}
+            ondragleave={(event) => handleCategoryDragLeave(event, category.id)}
+            ondrop={(event) => handleCategoryDrop(event, category.id)}
           >
             <span
               class="category-row__chevron"
@@ -135,9 +203,7 @@
                 />
               </svg>
             </span>
-            <span class="category-row__name">
-              {categoryName(category.id, category.name, $locale)}
-            </span>
+            <span class="category-row__name">{categoryLabel}</span>
             <span class="category-row__count">{children.length}</span>
           </button>
 
@@ -250,6 +316,14 @@
   .category-row:hover {
     color: var(--text);
     background: var(--surface-flat);
+  }
+
+  .category-row.is-drop-target {
+    color: var(--accent-text);
+    background: var(--accent-soft);
+    outline: 2px dashed var(--accent);
+    outline-offset: -2px;
+    box-shadow: var(--shadow-inset-xs);
   }
 
   .category-row:focus-visible {

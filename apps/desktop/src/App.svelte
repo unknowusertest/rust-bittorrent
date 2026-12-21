@@ -38,6 +38,23 @@
   import ThirdPartyDialog from './components/ThirdPartyDialog.svelte';
 
   const POLL_INTERVAL_MS = 700;
+  const SELECTED_CATEGORY_STORAGE_KEY = 'rusttorrentclient.selectedCategory';
+
+  function readSelectedCategory(): string {
+    try {
+      return window.localStorage.getItem(SELECTED_CATEGORY_STORAGE_KEY) || 'all';
+    } catch {
+      return 'all';
+    }
+  }
+
+  function storeSelectedCategory(categoryId: string) {
+    try {
+      window.localStorage.setItem(SELECTED_CATEGORY_STORAGE_KEY, categoryId);
+    } catch {
+      // The active category still works for the current run.
+    }
+  }
 
   let snapshot = $state<Snapshot | null>(null);
   let fatalError = $state<string | null>(null);
@@ -49,7 +66,7 @@
   let selectedId = $state<string | null>(null);
   let selectedIds = $state<string[]>([]);
   let multiSelectMode = $state(false);
-  let selectedCategory = $state('all');
+  let selectedCategory = $state(readSelectedCategory());
   let searchQuery = $state('');
   let addDialogMode = $state<'file' | 'magnet' | 'url' | null>(null);
   let createDialogOpen = $state(false);
@@ -71,6 +88,15 @@
 
   let categories = $derived(snapshot?.categories ?? []);
   let allTorrents = $derived(snapshot?.torrents ?? []);
+  $effect(() => {
+    if (
+      snapshot !== null &&
+      selectedCategory !== 'all' &&
+      !categories.some((category) => category.id === selectedCategory)
+    ) {
+      setSelectedCategory('all');
+    }
+  });
   let categoryTorrents = $derived.by(() => {
     if (selectedCategory === 'all') return allTorrents;
     return allTorrents.filter((torrent) => torrent.categoryId === selectedCategory);
@@ -444,8 +470,13 @@
 
   function selectCategory(categoryId: string) {
     closeMenus();
-    selectedCategory = categoryId;
+    setSelectedCategory(categoryId);
     clearMultiSelection();
+  }
+
+  function setSelectedCategory(categoryId: string) {
+    selectedCategory = categoryId;
+    storeSelectedCategory(categoryId);
   }
 
   function selectTorrent(id: string) {
@@ -463,7 +494,7 @@
     closeMenus();
     multiSelectMode = false;
     selectedIds = [];
-    selectedCategory = torrent.categoryId;
+    setSelectedCategory(torrent.categoryId);
     searchQuery = '';
     selectedId = torrent.id;
     await tick();
@@ -541,7 +572,7 @@
   }
 
   async function handleAddChanged() {
-    selectedCategory = 'all';
+    setSelectedCategory('all');
     searchQuery = '';
     await refreshNow();
   }
@@ -967,6 +998,7 @@
     selectedTorrentId={selectedId}
     onSelect={selectCategory}
     onSelectTorrent={selectTorrentFromSidebar}
+    onDropTorrent={setTorrentCategory}
   />
 
     <section class="content neu-raised" aria-label={$t('content.aria')}>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte';
+  import { onDestroy, tick } from 'svelte';
   import type { CategoryView, TorrentView } from '../lib/api';
   import { cubicOut } from 'svelte/easing';
   import { fade } from 'svelte/transition';
@@ -11,6 +11,7 @@
     formatSpeed,
   } from '../lib/format';
   import { categoryName, locale, t, type MessageKey } from '../lib/i18n';
+  import { CATEGORY_DRAG_MIME } from '../lib/categoryDrag';
 
   interface ColumnDefinition {
     labelKey: MessageKey;
@@ -92,6 +93,10 @@
   let dragStartWeights: number[] = [];
   let dragTableWidth = 0;
   let dragTotalWeight = 0;
+  let categoryMenu = $state<{ torrentId: string; x: number; y: number } | null>(null);
+  let categoryMenuElement = $state<HTMLDivElement>();
+  let draggingTorrentId = $state<string | null>(null);
+  let pathTooltip = $state<{ path: string; x: number; y: number } | null>(null);
 
   function saveColumnWeights() {
     try {
@@ -182,10 +187,101 @@
     onSelect(id);
   }
 
-  function handleCategoryChange(torrent: TorrentView, event: Event) {
-    const categoryId = (event.currentTarget as HTMLSelectElement).value;
-    if (categoryId === torrent.categoryId) return;
-    void onChangeCategory(torrent.id, categoryId);
+  function closeCategoryMenu() {
+    categoryMenu = null;
+  }
+
+  async function openCategoryMenu(event: MouseEvent, torrent: TorrentView) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (torrent.state === 'metadata') return;
+
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const menuWidth = 236;
+    const menuHeight = categories.length * 35 + 54;
+    const pointerX = event.clientX || rect.left + rect.width / 2;
+    const pointerY = event.clientY || rect.bottom + 4;
+    categoryMenu = {
+      torrentId: torrent.id,
+      x: Math.max(8, Math.min(pointerX, window.innerWidth - menuWidth - 8)),
+      y: Math.max(8, Math.min(pointerY, window.innerHeight - menuHeight - 8)),
+    };
+    await tick();
+    const current = categoryMenuElement?.querySelector<HTMLButtonElement>(
+      '.category-menu__item.is-current',
+    );
+    (current ?? categoryMenuElement?.querySelector<HTMLButtonElement>('.category-menu__item'))?.focus({
+      preventScroll: true,
+    });
+  }
+
+  function chooseCategory(torrentId: string, categoryId: string) {
+    const torrent = torrents.find((item) => item.id === torrentId);
+    closeCategoryMenu();
+    if (!torrent || torrent.categoryId === categoryId) return;
+    void onChangeCategory(torrentId, categoryId);
+  }
+
+  function handleCategoryMenuKeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeCategoryMenu();
+      return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const items = [...(categoryMenuElement?.querySelectorAll<HTMLButtonElement>('.category-menu__item') ?? [])];
+    if (items.length === 0) return;
+    event.preventDefault();
+    const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
+    const delta = event.key === 'ArrowDown' ? 1 : -1;
+    const nextIndex = (currentIndex + delta + items.length) % items.length;
+    items[nextIndex]?.focus();
+  }
+
+  function handleWindowPointerDown(event: PointerEvent) {
+    if (!categoryMenu) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest('.category-menu')) return;
+    closeCategoryMenu();
+  }
+
+  function handleWindowKeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape' && categoryMenu) closeCategoryMenu();
+  }
+
+  function beginCategoryDrag(event: DragEvent, torrent: TorrentView) {
+    if (torrent.state === 'metadata' || !event.dataTransfer) {
+      event.preventDefault();
+      return;
+    }
+    const target = event.target;
+    if (target instanceof Element && target.closest('button:not(.category-badge), input, a')) {
+      event.preventDefault();
+      return;
+    }
+    closeCategoryMenu();
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData(CATEGORY_DRAG_MIME, torrent.id);
+    event.dataTransfer.setData('text/plain', torrent.name);
+    draggingTorrentId = torrent.id;
+  }
+
+  function endCategoryDrag() {
+    draggingTorrentId = null;
+  }
+
+  function showPathTooltip(event: Event, path: string) {
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const halfWidth = Math.min(260, (window.innerWidth - 24) / 2);
+    pathTooltip = {
+      path,
+      x: Math.min(window.innerWidth - halfWidth - 12, Math.max(halfWidth + 12, rect.left + rect.width / 2)),
+      y: rect.bottom + 8,
+    };
+  }
+
+  function hidePathTooltip() {
+    pathTooltip = null;
   }
 
   function hasSpeed(torrent: TorrentView): boolean {
@@ -201,6 +297,8 @@
     return torrent.source === 'torrent' && (torrent.state === 'downloading' || torrent.state === 'seeding');
   }
 </script>
+
+<svelte:window onpointerdown={handleWindowPointerDown} onkeydown={handleWindowKeydown} />
 
 <div class="table-scroll">
   <table class="torrent-table" aria-label={$t('table.aria')} bind:this={tableElement}>
@@ -242,14 +340,25 @@
         {@const waiting = status === 'waiting'}
         {@const statusText = statusLabel(status, $locale)}
         {@const isSelected = multiSelect ? selectedSet.has(torrent.id) : torrent.id === selectedId}
+        {@const categoryLabel = categoryName(
+          torrent.categoryId,
+          categories.find((category) => category.id === torrent.categoryId)?.name ??
+            torrent.categoryId,
+          $locale,
+        )}
         <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_noninteractive_element_interactions -->
   <tr
   data-torrent-id={torrent.id}
   class:is-selected={isSelected}
+          class:is-dragging={draggingTorrentId === torrent.id}
           tabindex="0"
           aria-selected={isSelected}
+          draggable={torrent.state !== 'metadata'}
           onclick={() => onSelect(torrent.id)}
           onkeydown={(event) => handleRowKeydown(event, torrent.id)}
+          oncontextmenu={(event) => void openCategoryMenu(event, torrent)}
+          ondragstart={(event) => beginCategoryDrag(event, torrent)}
+          ondragend={endCategoryDrag}
         >
           <td class="cell-name">
             <div class="name-line">
@@ -276,25 +385,28 @@
               {/if}
             </div>
           </td>
-          <td>
-            <select
-              class="category-select"
-              value={torrent.categoryId}
-              aria-label={$t('table.categoryAria', { name: torrent.name })}
+          <td class="cell-category">
+            <button
+              class="category-badge"
+              class:is-disabled={torrent.state === 'metadata'}
+              type="button"
+              draggable={torrent.state !== 'metadata'}
+              aria-label={$t('table.categoryBadgeAria', {
+                name: torrent.name,
+                category: categoryLabel,
+              })}
+              aria-haspopup="menu"
+              aria-expanded={categoryMenu?.torrentId === torrent.id}
               title={torrent.state === 'metadata'
                 ? $t('table.categoryMetadataTitle')
-                : $t('table.categoryChangeTitle')}
+                : $t('table.categoryBadgeTitle', { category: categoryLabel })}
               disabled={torrent.state === 'metadata'}
-              onclick={(event) => event.stopPropagation()}
+              oncontextmenu={(event) => void openCategoryMenu(event, torrent)}
+              onclick={(event) => void openCategoryMenu(event, torrent)}
               onkeydown={(event) => event.stopPropagation()}
-              onchange={(event) => handleCategoryChange(torrent, event)}
             >
-              {#each categories as category (category.id)}
-                <option value={category.id}>
-                  {categoryName(category.id, category.name, $locale)}
-                </option>
-              {/each}
-            </select>
+              {categoryLabel}
+            </button>
           </td>
           <td class="cell-status">
             <span class="state-text-wrap">
@@ -408,12 +520,16 @@
                     class="path-edit"
                     class:is-busy={movingPathId === torrent.id}
                     type="button"
-                    title={`${torrent.path} — ${$t('table.pathEditTitle')}`}
                     aria-label={$t('table.pathEditAria', { name: torrent.name })}
                     aria-busy={movingPathId === torrent.id}
                     disabled={movingPathId !== null}
+                    onpointerenter={(event) => showPathTooltip(event, torrent.path)}
+                    onpointerleave={hidePathTooltip}
+                    onfocus={(event) => showPathTooltip(event, torrent.path)}
+                    onblur={hidePathTooltip}
                     onclick={(event) => {
                       event.stopPropagation();
+                      hidePathTooltip();
                       void onChangePath(torrent);
                     }}
                   >
@@ -422,7 +538,12 @@
                     </span>
                   </button>
                 {:else}
-                  <span class="path-readonly" title={torrent.path}>{torrent.path}</span>
+                  <span
+                    class="path-readonly"
+                    role="note"
+                    onpointerenter={(event) => showPathTooltip(event, torrent.path)}
+                    onpointerleave={hidePathTooltip}
+                  >{torrent.path}</span>
                 {/if}
               </div>
             {:else}
@@ -453,6 +574,48 @@
     </tbody>
   </table>
 </div>
+
+{#if categoryMenu}
+  {@const menuTorrent = torrents.find((torrent) => torrent.id === categoryMenu?.torrentId)}
+  {#if menuTorrent}
+    <div
+      class="category-menu neu-raised"
+      bind:this={categoryMenuElement}
+      role="menu"
+      tabindex="-1"
+      aria-label={$t('table.categoryMenuAria', { name: menuTorrent.name })}
+      style={`left: ${categoryMenu.x}px; top: ${categoryMenu.y}px;`}
+      onclick={(event) => event.stopPropagation()}
+      onkeydown={handleCategoryMenuKeydown}
+    >
+      <p class="category-menu__title" title={menuTorrent.name}>{menuTorrent.name}</p>
+      {#each categories as category (category.id)}
+        {@const isCurrent = category.id === menuTorrent.categoryId}
+        <button
+          class="category-menu__item"
+          class:is-current={isCurrent}
+          type="button"
+          role="menuitemradio"
+          aria-checked={isCurrent}
+          onclick={() => chooseCategory(menuTorrent.id, category.id)}
+        >
+          <span class="category-menu__check" aria-hidden="true">{isCurrent ? '✓' : ''}</span>
+          <span>{categoryName(category.id, category.name, $locale)}</span>
+        </button>
+      {/each}
+    </div>
+  {/if}
+{/if}
+
+{#if pathTooltip}
+  <div
+    class="path-tooltip"
+    role="tooltip"
+    style={`left: ${pathTooltip.x}px; top: ${pathTooltip.y}px;`}
+  >
+    {pathTooltip.path}
+  </div>
+{/if}
 
 <style>
   .table-scroll {
@@ -562,6 +725,10 @@
     background: var(--accent-soft);
   }
 
+  .torrent-table tbody tr.is-dragging {
+    opacity: 0.55;
+  }
+
   .torrent-table tbody tr.is-selected td:first-child {
     box-shadow: inset 3px 0 0 var(--accent);
   }
@@ -632,32 +799,118 @@
     white-space: nowrap;
   }
 
-  .category-select {
-    width: 100%;
-    height: 28px;
-    padding: 0 6px;
+  .cell-category {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .category-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    height: 23px;
+    padding: 0 9px;
     overflow: hidden;
     color: var(--text);
     font: inherit;
     font-size: 11px;
+    font-weight: 650;
+    line-height: 1;
     text-overflow: ellipsis;
     text-align: center;
-    text-align-last: center;
-    background: var(--surface-raised);
-    border: 0;
-    border-radius: 9px;
-    box-shadow: var(--shadow-raised-xs);
-    outline: none;
+    white-space: nowrap;
     cursor: pointer;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+    border-radius: 999px;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      color 140ms ease;
   }
 
-  .category-select:focus-visible {
-    box-shadow: var(--shadow-raised-xs), 0 0 0 2px var(--focus-ring);
+  .category-badge:hover:not(:disabled) {
+    color: var(--accent-text);
+    background: var(--surface-flat);
+    border-color: var(--accent);
   }
 
-  .category-select:disabled {
+  .category-badge:focus-visible {
+    outline: 2px solid var(--focus-outline);
+    outline-offset: 2px;
+  }
+
+  .category-badge:disabled {
     cursor: default;
     opacity: 0.55;
+  }
+
+  .category-menu {
+    position: fixed;
+    z-index: 160;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 236px;
+    max-width: calc(100vw - 16px);
+    padding: 6px;
+    color: var(--text);
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    box-shadow:
+      var(--shadow-raised),
+      0 18px 50px var(--modal-shadow);
+  }
+
+  .category-menu__title {
+    padding: 6px 9px 7px;
+    margin: 0;
+    overflow: hidden;
+    color: var(--faint);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .category-menu__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 9px;
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+  }
+
+  .category-menu__item:hover,
+  .category-menu__item:focus-visible {
+    color: var(--accent-text);
+    background: var(--accent-soft);
+    outline: none;
+  }
+
+  .category-menu__item.is-current {
+    color: var(--accent-text);
+    background: var(--accent-soft);
+  }
+
+  .category-menu__check {
+    width: 14px;
+    flex: 0 0 auto;
+    color: var(--accent);
+    font-size: 12px;
+    text-align: center;
   }
 
   .torrent-table .cell-status {
@@ -824,6 +1077,28 @@
 
   .cell-path {
     overflow: visible;
+  }
+
+  .path-tooltip {
+    position: fixed;
+    z-index: 170;
+    width: max-content;
+    max-width: min(520px, calc(100vw - 24px));
+    padding: 7px 10px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.45;
+    text-align: left;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    background: var(--surface-raised);
+    border: 1px solid var(--accent-line);
+    border-radius: 9px;
+    box-shadow:
+      var(--shadow-raised),
+      0 12px 32px var(--modal-shadow);
+    transform: translateX(-50%);
   }
 
   .path-cell {

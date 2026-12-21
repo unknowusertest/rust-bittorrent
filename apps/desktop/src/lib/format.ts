@@ -36,8 +36,9 @@ export function downloadStatus(torrent: TorrentView): DownloadStatus {
 }
 
 const UNITS: Record<Locale, string[]> = {
-  ru: ['Б', 'КБ', 'МБ', 'ГБ', 'ТБ', 'ПБ'],
-  en: ['B', 'KB', 'MB', 'GB', 'TB', 'PB'],
+  // Binary IEC units: values are always divided by 1024, so labels must say KiB/MiB.
+  ru: ['Б', 'КиБ', 'МиБ', 'ГиБ', 'ТиБ', 'ПиБ'],
+  en: ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB'],
 };
 
 const numberFormats = new Map<string, Intl.NumberFormat>();
