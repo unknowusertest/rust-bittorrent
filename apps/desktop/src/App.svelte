@@ -35,6 +35,7 @@
   import CreateTorrentDialog from './components/CreateTorrentDialog.svelte';
   import TorrentTable from './components/TorrentTable.svelte';
   import RemoveDialog from './components/RemoveDialog.svelte';
+  import ThirdPartyDialog from './components/ThirdPartyDialog.svelte';
 
   const POLL_INTERVAL_MS = 700;
 
@@ -53,6 +54,7 @@
   let addDialogMode = $state<'file' | 'magnet' | 'url' | null>(null);
   let createDialogOpen = $state(false);
   let aboutOpen = $state(false);
+  let thirdPartyOpen = $state(false);
   let closeDialogOpen = $state(false);
   let actionBusy = $state(false);
   let dropActive = $state(false);
@@ -528,6 +530,16 @@
     aboutOpen = true;
   }
 
+  function openThirdParty() {
+    closeMenus();
+    thirdPartyOpen = true;
+  }
+
+  function openAboutFromHelp() {
+    thirdPartyOpen = false;
+    openAbout();
+  }
+
   async function handleAddChanged() {
     selectedCategory = 'all';
     searchQuery = '';
@@ -796,14 +808,9 @@
           </details>
         </div>
       </details>
-      <details class="menu">
-        <summary onclick={closeOtherMenus}>{$t('menu.help')}</summary>
-        <div class="menu-panel neu-raised">
-          <button class="menu-item" type="button" onclick={openAbout}>
-            {$t('menu.about')}
-          </button>
-        </div>
-      </details>
+      <button class="menu-button" type="button" onclick={openThirdParty}>
+        {$t('menu.help')}
+      </button>
     </nav>
 
     <div class="header-tools">
@@ -1136,6 +1143,13 @@
     <AboutDialog version={snapshot?.version ?? '0.1.0'} onClose={() => (aboutOpen = false)} />
   {/if}
 
+  {#if thirdPartyOpen}
+    <ThirdPartyDialog
+      onClose={() => (thirdPartyOpen = false)}
+      onAbout={openAboutFromHelp}
+    />
+  {/if}
+
   {#if closeDialogOpen}
     <CloseDialog
       onResolve={resolveCloseDialog}
@@ -1239,14 +1253,18 @@
     position: relative;
   }
 
-  .menu > summary {
+  .menu > summary,
+  .menu-button {
     display: block;
     padding: 8px 12px;
     color: var(--muted);
+    font-family: inherit;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     list-style: none;
+    background: transparent;
+    border: 0;
     border-radius: 10px;
     transition:
       background-color 140ms ease,
@@ -1257,7 +1275,8 @@
     display: none;
   }
 
-  .menu > summary:hover {
+  .menu > summary:hover,
+  .menu-button:hover {
     color: var(--text);
     background: var(--surface-flat);
   }
@@ -1267,7 +1286,8 @@
     background: var(--accent-soft);
   }
 
-  .menu > summary:focus-visible {
+  .menu > summary:focus-visible,
+  .menu-button:focus-visible {
     outline: 2px solid var(--focus-outline);
     outline-offset: 2px;
   }
