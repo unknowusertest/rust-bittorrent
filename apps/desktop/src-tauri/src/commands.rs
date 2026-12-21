@@ -107,17 +107,27 @@ pub async fn open_download_folder(path: String) -> Result<(), String> {
             "The download folder was not found.",
         ));
     }
-    std::process::Command::new("explorer.exe")
+    #[cfg(target_os = "windows")]
+    let spawned = std::process::Command::new("explorer.exe")
         .arg(&folder)
-        .spawn()
-        .map(|_| ())
-        .map_err(|error| {
-            let message = error.to_string();
-            crate::i18n::tr(
-                &format!("не удалось открыть папку загрузки: {message}"),
-                &format!("failed to open the download folder: {message}"),
-            )
-        })
+        .spawn();
+    #[cfg(target_os = "macos")]
+    let spawned = std::process::Command::new("open").arg(&folder).spawn();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let spawned = std::process::Command::new("xdg-open").arg(&folder).spawn();
+    #[cfg(not(any(unix, windows)))]
+    let spawned: std::io::Result<std::process::Child> = Err(std::io::Error::new(
+        std::io::ErrorKind::Unsupported,
+        "opening folders is not supported on this platform",
+    ));
+
+    spawned.map(|_| ()).map_err(|error| {
+        let message = error.to_string();
+        crate::i18n::tr(
+            &format!("не удалось открыть папку загрузки: {message}"),
+            &format!("failed to open the download folder: {message}"),
+        )
+    })
 }
 
 #[tauri::command]

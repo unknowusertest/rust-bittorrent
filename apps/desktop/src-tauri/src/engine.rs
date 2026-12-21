@@ -2155,16 +2155,23 @@ fn prepare_custom_download_folder(value: Option<&str>) -> anyhow::Result<Option<
 
 fn comparable_path(path: &Path) -> String {
     let resolved = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
-    let mut text = resolved.to_string_lossy().replace('/', "\\");
-    if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
-        text = format!(r"\\{rest}");
-    } else if let Some(rest) = text.strip_prefix(r"\\?\") {
-        text = rest.to_owned();
+    #[cfg(windows)]
+    {
+        let mut text = resolved.to_string_lossy().replace('/', "\\");
+        if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
+            text = format!(r"\\{rest}");
+        } else if let Some(rest) = text.strip_prefix(r"\\?\") {
+            text = rest.to_owned();
+        }
+        while text.ends_with('\\') && text.len() > 3 {
+            text.pop();
+        }
+        text.to_lowercase()
     }
-    while text.ends_with('\\') && text.len() > 3 {
-        text.pop();
+    #[cfg(not(windows))]
+    {
+        resolved.to_string_lossy().into_owned()
     }
-    text.to_lowercase()
 }
 
 fn clone_directory_contents(source: &Path, target: &Path) -> anyhow::Result<()> {
@@ -2600,7 +2607,9 @@ fn session_options(data_dir: &Path) -> anyhow::Result<SessionOptions> {
         }),
         fastresume: true,
         listen: Some(ListenerOptions {
-            mode: ListenerMode::TcpOnly,
+            // Both transports are offered to peers. librqbit gives TCP priority
+            // and tries uTP as a fallback for outgoing connections.
+            mode: ListenerMode::TcpAndUtp,
             listen_addr,
             enable_upnp_port_forwarding: false,
             ipv4_only: true,
@@ -2637,6 +2646,9 @@ fn is_writable(directory: &Path) -> bool {
 }
 
 fn fallback_data_dir() -> PathBuf {
+    if let Some(local_data) = dirs::data_local_dir() {
+        return local_data.join("rust-torrent");
+    }
     if let Some(local_app_data) = std::env::var_os("LOCALAPPDATA") {
         return PathBuf::from(local_app_data).join("rust-torrent");
     }
@@ -2651,6 +2663,7 @@ fn fallback_data_dir() -> PathBuf {
 
 fn default_download_dir(data_dir: &Path) -> PathBuf {
     dirs::download_dir()
+        .or_else(|| dirs::home_dir().map(|home| home.join("Downloads")))
         .or_else(|| {
             std::env::var_os("USERPROFILE").map(|profile| PathBuf::from(profile).join("Downloads"))
         })
@@ -2782,5 +2795,16 @@ mod tests {
         assert!(target.is_dir());
         assert_eq!(std::fs::read_dir(&target).unwrap().count(), 0);
         std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn session_options_enable_tcp_and_utp() {
+        let options = session_options(Path::new("test-data")).unwrap();
+        let listener = options.listen.expect("listener options");
+        assert!(matches!(listener.mode, ListenerMode::TcpAndUtp));
+        assert!(listener.mode.tcp_enabled());
+        assert!(listener.mode.utp_enabled());
+        assert_eq!(listener.listen_addr.port(), 0);
+        assert!(options.fastresume);
     }
 }
