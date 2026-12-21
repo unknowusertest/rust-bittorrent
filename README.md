@@ -2,7 +2,7 @@
 
 **BitTorrent for Windows, written in Rust.** A lightweight, portable client for `.torrent` files, magnet links and direct HTTP(S) downloads.
 
-[Website · English](https://unknowusertest.github.io/rust-torrent-client/) · [Сайт · Русский](https://unknowusertest.github.io/rust-torrent-client/ru/) · [GitHub](https://github.com/unknowusertest/rust-torrent-client)
+[Website · English](https://unknowusertest.github.io/rust-bittorrent/) · [Сайт · Русский](https://unknowusertest.github.io/rust-bittorrent/ru/) · [GitHub](https://github.com/unknowusertest/rust-bittorrent)
 
 **Язык / Language:** [ru](#ru) · [en](#en)
 
@@ -16,7 +16,7 @@
 
 **Портативный BitTorrent-клиент и загрузчик файлов по прямым HTTP(S)-ссылкам для Windows.** Один `.exe`, без установки, без рекламы, без телеметрии и без встроенного каталога раздач. Внутри одного окна — интерфейс на Tauri 2 + Svelte 5, движок торрентов `librqbit` и HTTP-загрузчик `reqwest`.
 
-[Сайт на русском](https://unknowusertest.github.io/rust-torrent-client/ru/) · [English version](#en)
+[Сайт на русском](https://unknowusertest.github.io/rust-bittorrent/ru/) · [English version](#en)
 
 #### Почему rusttorrentclient
 
@@ -56,8 +56,8 @@
 Нужны Rust 1.94+ и Node.js 22.12+.
 
 ```powershell
-git clone https://github.com/unknowusertest/rust-torrent-client.git
-cd rust-torrent-client\apps\desktop
+git clone https://github.com/unknowusertest/rust-bittorrent.git
+cd rust-bittorrent\apps\desktop
 npm ci
 npm run check
 npm run build:exe
@@ -96,7 +96,7 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 
 **A portable BitTorrent client and direct HTTP(S) downloader for Windows.** One `.exe`, no installer, no ads, no telemetry and no bundled content catalog. A Tauri 2 + Svelte 5 interface sits over the `librqbit` BitTorrent engine and the `reqwest` HTTP client.
 
-[English website](https://unknowusertest.github.io/rust-torrent-client/) · [Русская версия](#ru)
+[English website](https://unknowusertest.github.io/rust-bittorrent/) · [Русская версия](#ru)
 
 #### Why rusttorrentclient
 
@@ -136,8 +136,8 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 Requires Rust 1.94+ and Node.js 22.12+.
 
 ```powershell
-git clone https://github.com/unknowusertest/rust-torrent-client.git
-cd rust-torrent-client\apps\desktop
+git clone https://github.com/unknowusertest/rust-bittorrent.git
+cd rust-bittorrent\apps\desktop
 npm ci
 npm run check
 npm run build:exe
