@@ -35,11 +35,9 @@ export function downloadStatus(torrent: TorrentView): DownloadStatus {
   }
 }
 
-const UNITS: Record<Locale, string[]> = {
-  // Binary IEC units: values are always divided by 1024, so labels must say KiB/MiB.
-  ru: ['Б', 'КиБ', 'МиБ', 'ГиБ', 'ТиБ', 'ПиБ'],
-  en: ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB'],
-};
+// Decimal SI units. Uppercase B means bytes for sizes; lowercase b means bits per second.
+const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+const BIT_RATE_UNITS = ['b/s', 'Kb/s', 'Mb/s', 'Gb/s', 'Tb/s', 'Pb/s'];
 
 const numberFormats = new Map<string, Intl.NumberFormat>();
 
@@ -58,25 +56,34 @@ function numberFormat(locale: Locale, fractionDigits: number): Intl.NumberFormat
 
 export function formatBytes(bytes: number, locale: Locale = 'ru'): string {
   if (!Number.isFinite(bytes) || bytes <= 0) {
-    return `0${UNITS[locale][0]}`;
+    return `0${BYTE_UNITS[0]}`;
   }
 
   let value = bytes;
   let unit = 0;
-  while (value >= 1024 && unit < UNITS[locale].length - 1) {
-    value /= 1024;
+  while (value >= 1000 && unit < BYTE_UNITS.length - 1) {
+    value /= 1000;
     unit += 1;
   }
 
   const digits = unit === 0 ? 0 : 1;
-  return `${numberFormat(locale, digits).format(value)}${UNITS[locale][unit]}`;
+  return `${numberFormat(locale, digits).format(value)}${BYTE_UNITS[unit]}`;
 }
 
 export function formatSpeed(bytesPerSecond: number, locale: Locale = 'ru'): string {
   if (!Number.isFinite(bytesPerSecond) || bytesPerSecond <= 0) {
-    return `0${UNITS[locale][0]}/${locale === 'ru' ? 'с' : 's'}`;
+    return `0${BIT_RATE_UNITS[0]}`;
   }
-  return `${formatBytes(bytesPerSecond, locale)}/${locale === 'ru' ? 'с' : 's'}`;
+
+  let value = bytesPerSecond * 8;
+  let unit = 0;
+  while (value >= 1000 && unit < BIT_RATE_UNITS.length - 1) {
+    value /= 1000;
+    unit += 1;
+  }
+
+  const digits = unit === 0 ? 0 : 1;
+  return `${numberFormat(locale, digits).format(value)}${BIT_RATE_UNITS[unit]}`;
 }
 
 export function formatSizePair(
