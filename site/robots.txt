@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://unknowusertest.github.io/rust-torrent-client/sitemap.xml

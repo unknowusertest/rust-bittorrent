@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>rusttorrentclient — лёгкий торрент-клиент для Windows на Rust</title>
+    <meta
+      name="description"
+      content="Бесплатный торрент-клиент с открытым исходным кодом для Windows. .torrent, magnet-ссылки и прямые HTTP(S)-загрузки в одном портативном приложении на Rust. Без рекламы и телеметрии."
+    />
+    <meta
+      name="keywords"
+      content="rusttorrentclient, торрент-клиент для Windows, торрент-клиент на Rust, портативный торрент-клиент, скачать торрент, magnet, HTTP загрузчик, открытый исходный код, Tauri, librqbit"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#09110d" />
+    <link rel="canonical" href="https://unknowusertest.github.io/rust-torrent-client/ru/" />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://unknowusertest.github.io/rust-torrent-client/"
+    />
+    <link
+      rel="alternate"
+      hreflang="ru"
+      href="https://unknowusertest.github.io/rust-torrent-client/ru/"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://unknowusertest.github.io/rust-torrent-client/"
+    />
+    <link
+      rel="sitemap"
+      type="application/xml"
+      href="https://unknowusertest.github.io/rust-torrent-client/sitemap.xml"
+    />
+    <link rel="icon" href="../assets/icon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="../assets/icon.png" />
+    <link rel="stylesheet" href="../styles.css" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="rusttorrentclient" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:title" content="rusttorrentclient — BitTorrent для Windows на Rust" />
+    <meta
+      property="og:description"
+      content="Торренты, magnet-ссылки и прямые HTTP(S)-загрузки в одном лёгком портативном приложении для Windows. Открытый код. Без рекламы и телеметрии."
+    />
+    <meta property="og:url" content="https://unknowusertest.github.io/rust-torrent-client/ru/" />
+    <meta
+      property="og:image"
+      content="https://unknowusertest.github.io/rust-torrent-client/assets/og-cover.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="rusttorrentclient — BitTorrent для Windows, написанный на Rust. Главное окно с демонстрационными загрузками."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="rusttorrentclient — торрент-клиент для Windows на Rust" />
+    <meta
+      name="twitter:description"
+      content="Бесплатно, с открытым кодом и без установки. Торренты, magnet и HTTP(S)-загрузки без рекламы и телеметрии."
+    />
+    <meta
+      name="twitter:image"
+      content="https://unknowusertest.github.io/rust-torrent-client/assets/og-cover.png"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://unknowusertest.github.io/rust-torrent-client/#website",
+            "name": "rusttorrentclient",
+            "url": "https://unknowusertest.github.io/rust-torrent-client/",
+            "inLanguage": ["en", "ru"]
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://unknowusertest.github.io/rust-torrent-client/#app",
+            "name": "rusttorrentclient",
+            "alternateName": "rust-torrent-client",
+            "description": "Лёгкий портативный торрент-клиент и загрузчик по прямым HTTP(S)-ссылкам для Windows, написанный на Rust с Tauri 2, Svelte 5 и librqbit.",
+            "url": "https://unknowusertest.github.io/rust-torrent-client/ru/",
+            "sameAs": ["https://github.com/unknowusertest/rust-torrent-client"],
+            "applicationCategory": "UtilitiesApplication",
+            "applicationSubCategory": "BitTorrent client",
+            "operatingSystem": "Windows 10, Windows 11 (x64)",
+            "softwareVersion": "0.1.0",
+            "license": "https://www.apache.org/licenses/LICENSE-2.0",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "screenshot": "https://unknowusertest.github.io/rust-torrent-client/assets/screenshot.png",
+            "featureList": [
+              ".torrent, magnet-ссылки и прямые HTTP(S)-загрузки",
+              "Перетаскивание .torrent",
+              "Свои папки загрузки и перенос торрентов",
+              "Пауза, продолжение и восстановление после сбоев",
+              "Категории, поиск и мультивыбор",
+              "Русский и английский интерфейс",
+              "Оформления Flat и New Retro со светлой и тёмной темами"
+            ],
+            "inLanguage": "ru"
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://unknowusertest.github.io/rust-torrent-client/ru/#faq",
+            "inLanguage": "ru",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "rusttorrentclient бесплатный?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Да. Проект распространяется с открытым исходным кодом под лицензией Apache 2.0. Платных тарифов, рекламы и аккаунтов нет."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Это портативный торрент-клиент?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Да. Сборка для Windows — один исполняемый файл без установщика. Рабочие данные лежат в rust-torrent-data рядом с приложением; если папка недоступна для записи, используется LocalAppData."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Можно скачивать файлы по прямой HTTP или HTTPS ссылке?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Да. Добавьте адрес http:// или https:// как прямую загрузку. Поддерживаются пауза, продолжение через Range, сохранение .part и восстановление после перезапуска приложения."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Собирает ли rusttorrentclient телеметрию?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Нет. В приложении нет телеметрии, рекламы, аккаунтов и встроенного каталога загрузок. Оно подключается к трекерам, DHT, пирам и серверам, нужным для добавленных вами задач."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Какие версии Windows поддерживаются?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Windows 10 и Windows 11 x64. Приложение использует Tauri и WebView2, поэтому требуется Microsoft Edge WebView2 Runtime; обычно он уже установлен."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Можно перенести существующий торрент в другую папку?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Да. Нажмите на обведённый путь торрента в таблице и выберите пустую папку назначения. Файлы будут перенесены, а состояние торрента сохранится. Прямые HTTP-загрузки пока не перемещаются."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+    <header class="site-header">
+      <div class="container nav">
+        <a class="brand" href="./" aria-label="rusttorrentclient — главная страница">
+          <img src="../assets/icon.png" width="36" height="36" alt="" />
+          <span>rusttorrentclient</span>
+        </a>
+        <nav class="nav-links" aria-label="Основная навигация">
+          <a href="#features">Возможности</a>
+          <a href="#screenshots">Скриншоты</a>
+          <a href="#build">Сборка</a>
+          <a href="#faq">Вопросы</a>
+        </nav>
+        <a
+          class="lang-switch"
+          href="../"
+          hreflang="en"
+          lang="en"
+          aria-label="Switch to English"
+          >EN · English</a
+        >
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">Открытый код · Windows x64 · Портативный</p>
+            <h1>BitTorrent для Windows, <span class="accent">написанный на Rust.</span></h1>
+            <p class="lead">
+              <strong>rusttorrentclient</strong> — лёгкий настольный клиент для
+              <code class="inline">.torrent</code>, magnet-ссылок и прямых HTTP(S)-загрузок.
+              Одно аккуратное окно, без установщика, рекламы и телеметрии.
+            </p>
+            <div class="actions">
+              <a
+                class="button button--primary"
+                href="https://github.com/unknowusertest/rust-torrent-client"
+                target="_blank"
+                rel="noopener"
+                >Исходный код на GitHub <span aria-hidden="true">↗</span></a
+              >
+              <a class="button button--ghost" href="#features">Возможности</a>
+            </div>
+            <ul class="chips" aria-label="Технологический стек">
+              <li>Rust</li>
+              <li>Tauri 2</li>
+              <li>Svelte 5</li>
+              <li>librqbit</li>
+              <li>Apache-2.0</li>
+            </ul>
+          </div>
+          <figure class="hero-shot">
+            <img
+              src="../assets/screenshot.png"
+              width="1240"
+              height="760"
+              alt="Главное окно rusttorrentclient в оформлении Flat Dark: четыре демонстрационные загрузки в центрированной таблице, проценты над полосами прогресса и дерево категорий слева."
+            />
+            <figcaption>Flat Dark — торренты, категории и прогресс в одной таблице.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="features" class="section section--tinted">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Почему rusttorrentclient</p>
+            <h2>Один небольшой клиент для всех загрузок</h2>
+            <p class="lead">
+              От magnet-ссылки до прямой ссылки на файл — rusttorrentclient оставляет главное на
+              виду и убирает лишний шум.
+            </p>
+          </div>
+
+          <div class="feature-grid">
+            <article class="feature">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 3v11m0 0 4-4m-4 4-4-4M4 18v2h16v-2" />
+                </svg>
+              </div>
+              <h3>Три источника — одно окно</h3>
+              <p>
+                Добавляйте <code class="inline">.torrent</code>, magnet-ссылки и прямые HTTP(S)-адреса.
+                Можно создать <code class="inline">.torrent</code> из файла или папки и сразу
+                начать раздачу.
+              </p>
+            </article>
+
+            <article class="feature">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <rect x="4" y="4" width="16" height="16" rx="3" />
+                  <path d="M8 9h8M8 13h8M8 17h4" />
+                </svg>
+              </div>
+              <h3>Ядро на Rust и портативный запуск</h3>
+              <p>
+                Нативный движок librqbit и HTTP-клиент на reqwest под интерфейсом Tauri 2 и
+                Svelte 5. Один exe, без установки; настройки лежат рядом с приложением.
+              </p>
+            </article>
+
+            <article class="feature">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 3v10m0 0 3.5-3.5M12 13 8.5 9.5" />
+                  <path d="M5 15v1.5A2.5 2.5 0 0 0 7.5 19h9a2.5 2.5 0 0 0 2.5-2.5V15" />
+                </svg>
+              </div>
+              <h3>Перетащил — скачивается</h3>
+              <p>
+                Бросьте один или несколько <code class="inline">.torrent</code> в окно: загрузки
+                добавятся и стартуют сразу. Для неподходящих файлов есть понятное сообщение.
+              </p>
+            </article>
+
+            <article class="feature">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4.2l1.8 2H19a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-10Z" />
+                </svg>
+              </div>
+              <h3>Папки под вашим контролем</h3>
+              <p>
+                У каждой новой загрузки своя папка. У существующего торрента нажмите на
+                обведённый путь в таблице, чтобы перенести файлы в пустую папку; иконка папки
+                открывает проводник.
+              </p>
+            </article>
+
+            <article class="feature">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M20 12a8 8 0 1 1-2.35-5.65" />
+                  <path d="M20 4v4h-4" />
+                </svg>
+              </div>
+              <h3>Возобновление, которое переживает сбои</h3>
+              <p>
+                Пауза и продолжение в любой момент. HTTP-загрузки продолжаются с записанного
+                <code class="inline">.part</code>, прогресс торрентов сохраняется, а прерванная
+                работа восстанавливается после перезапуска или аварийного завершения.
+              </p>
+            </article>
+
+            <article class="feature">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <rect x="3.5" y="5" width="17" height="14" rx="2.5" />
+                  <path d="M3.5 10h17M9.5 10v9M15 10v9" />
+                </svg>
+              </div>
+              <h3>Таблица, настроенная под вас</h3>
+              <p>
+                Центрированные столбцы, проценты с двумя знаками после разделителя, дерево
+                категорий, поиск, мультивыбор, изменение ширины столбцов и запоминание раскладки.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="screenshots" class="section">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Скриншоты</p>
+            <h2>Посмотрите, как это выглядит</h2>
+            <p class="lead">
+              Flat Dark и New Retro Dark — два из четырёх доступных оформлений. На всех
+              скриншотах — демонстрационные загрузки.
+            </p>
+          </div>
+
+          <div class="gallery">
+            <figure class="shot shot--wide">
+              <img
+                src="../assets/screenshot.png"
+                width="1240"
+                height="760"
+                alt="Интерфейс Flat Dark с четырьмя демонстрационными загрузками, счётчиками категорий и разделителями столбцов."
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>Flat Dark.</strong> Спокойная центрированная таблица: проценты над
+                полосами прогресса и разделители для настройки ширины столбцов.
+              </figcaption>
+            </figure>
+
+            <figure class="shot">
+              <img
+                src="../assets/new-retro-dark.png"
+                width="1240"
+                height="760"
+                alt="Интерфейс New Retro Dark с пиксельной типографикой и зелёными акцентами."
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>New Retro Dark.</strong> Тот же рабочий процесс в пиксельной эстетике.
+              </figcaption>
+            </figure>
+
+            <figure class="shot">
+              <img
+                src="../assets/category-tree.png"
+                width="1240"
+                height="760"
+                alt="Раскрытая категория «Документы» с деревом из двух загрузок."
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>Дерево категорий.</strong> Раскройте категорию, чтобы увидеть её загрузки
+                и сразу перейти к нужной строке.
+              </figcaption>
+            </figure>
+
+            <figure class="shot shot--wide">
+              <img
+                src="../assets/drag-drop.png"
+                width="1240"
+                height="760"
+                alt="Overlay перетаскивания файлов .torrent над областью загрузок rusttorrentclient."
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>Drop-зона.</strong> Перетащите один или несколько
+                <code class="inline">.torrent</code> в окно, чтобы сразу добавить их.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="privacy" class="section section--tinted">
+        <div class="container">
+          <div class="privacy-card">
+            <div>
+              <p class="eyebrow">Приватность по умолчанию</p>
+              <h2>Без рекламы. Без телеметрии. Без аккаунта.</h2>
+              <p class="lead">
+                rusttorrentclient не содержит встроенного каталога, рекомендаций и рекламы. Он
+                подключается только к трекерам, DHT, пирам и серверам, необходимым для
+                добавленных вами загрузок.
+              </p>
+            </div>
+            <ul class="check-list">
+              <li>Настройки, состояние сессии и прогресс загрузок хранятся локально.</li>
+              <li>
+                Портативный профиль в <code class="inline">rust-torrent-data</code> рядом с exe;
+                если писать туда нельзя — в LocalAppData.
+              </li>
+              <li>Без аккаунтов, облачной синхронизации, рекламы и аналитики в приложении.</li>
+              <li>Без встроенного поиска и каталога раздач — вы сами выбираете, что скачивать.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="details" class="section">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Коротко о проекте</p>
+            <h2>Что под капотом</h2>
+          </div>
+          <dl class="facts">
+            <div class="fact">
+              <dt>Платформа</dt>
+              <dd>Windows 10 / 11, x64</dd>
+            </div>
+            <div class="fact">
+              <dt>Поставка</dt>
+              <dd>Портативный exe, без установщика</dd>
+            </div>
+            <div class="fact">
+              <dt>Среда</dt>
+              <dd>Microsoft Edge WebView2</dd>
+            </div>
+            <div class="fact">
+              <dt>Стек</dt>
+              <dd>Rust · Tauri 2 · Svelte 5 · librqbit · reqwest</dd>
+            </div>
+            <div class="fact">
+              <dt>Интерфейс</dt>
+              <dd>Русский и английский; светлая и тёмная темы; Flat и New Retro</dd>
+            </div>
+            <div class="fact">
+              <dt>Лицензия</dt>
+              <dd>Apache-2.0 · версия 0.1.0</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="build" class="section section--tinted">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Сборка из исходников</p>
+            <h2>Запустите локально</h2>
+            <p class="lead">
+              Нужны Node.js, npm, Rust и зависимости Tauri для Windows.
+            </p>
+          </div>
+<pre class="code-block"><code>git clone https://github.com/unknowusertest/rust-torrent-client.git
+cd rust-torrent-client\apps\desktop
+npm ci
+npm run build:exe</code></pre>
+          <p class="code-note">
+            Портативная сборка появится в
+            <code class="inline">target\release\rusttorrentclient.exe</code>. Проверить backend
+            можно командой <code class="inline">cargo test --workspace</code> из корня
+            репозитория.
+          </p>
+        </div>
+      </section>
+
+      <section id="faq" class="section">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Вопросы и ответы</p>
+            <h2>Частые вопросы</h2>
+          </div>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>rusttorrentclient бесплатный?</summary>
+              <div class="faq-body">
+                <p>
+                  Да. Проект распространяется с открытым исходным кодом под лицензией Apache 2.0.
+                  Платных тарифов, рекламы и аккаунтов нет.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Это портативный торрент-клиент?</summary>
+              <div class="faq-body">
+                <p>
+                  Да. Сборка для Windows — один исполняемый файл без установщика. Рабочие данные
+                  лежат в <code class="inline">rust-torrent-data</code> рядом с приложением; если
+                  папка недоступна для записи, используется LocalAppData.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Можно скачивать файлы по прямой HTTP или HTTPS ссылке?</summary>
+              <div class="faq-body">
+                <p>
+                  Да. Добавьте адрес <code class="inline">http://</code> или
+                  <code class="inline">https://</code> как прямую загрузку. Поддерживаются пауза,
+                  продолжение через Range, сохранение <code class="inline">.part</code> и
+                  восстановление после перезапуска приложения.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Собирает ли rusttorrentclient телеметрию?</summary>
+              <div class="faq-body">
+                <p>
+                  Нет. В приложении нет телеметрии, рекламы, аккаунтов и встроенного каталога
+                  загрузок. Оно подключается к трекерам, DHT, пирам и серверам, нужным для
+                  добавленных вами задач.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Какие версии Windows поддерживаются?</summary>
+              <div class="faq-body">
+                <p>
+                  Windows 10 и Windows 11 x64. Приложение использует Tauri и WebView2, поэтому
+                  требуется Microsoft Edge WebView2 Runtime; обычно он уже установлен.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Можно перенести существующий торрент в другую папку?</summary>
+              <div class="faq-body">
+                <p>
+                  Да. Нажмите на обведённый путь торрента в таблице и выберите пустую папку
+                  назначения. Файлы будут перенесены, а состояние торрента сохранится. Прямые
+                  HTTP-загрузки пока не перемещаются.
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-row">
+        <span>© 2026 участники rusttorrentclient · Apache-2.0</span>
+        <div class="footer-links">
+          <a href="https://github.com/unknowusertest/rust-torrent-client">GitHub</a>
+          <a
+            href="https://github.com/unknowusertest/rust-torrent-client/blob/main/LICENSE"
+            >Лицензия</a
+          >
+          <a href="../sitemap.xml">Карта сайта</a>
+          <a href="../" hreflang="en" lang="en">English</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

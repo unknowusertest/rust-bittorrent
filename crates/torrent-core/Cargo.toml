@@ -1,0 +1,6 @@
+[package]
+name = "torrent-core"
+description = "BitTorrent v1 protocol engine for the rust-torrent client"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true

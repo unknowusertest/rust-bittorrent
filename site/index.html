@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>rusttorrentclient — lightweight BitTorrent client for Windows, written in Rust</title>
+    <meta
+      name="description"
+      content="Free, open-source BitTorrent client for Windows. Download .torrent files, magnet links and direct HTTP(S) files in a portable app built with Rust. No ads or telemetry."
+    />
+    <meta
+      name="keywords"
+      content="rusttorrentclient, rust torrent client, BitTorrent client for Windows, portable torrent client, magnet link downloader, HTTP downloader, Tauri, librqbit, open source"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#09110d" />
+    <link rel="canonical" href="https://unknowusertest.github.io/rust-torrent-client/" />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://unknowusertest.github.io/rust-torrent-client/"
+    />
+    <link
+      rel="alternate"
+      hreflang="ru"
+      href="https://unknowusertest.github.io/rust-torrent-client/ru/"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://unknowusertest.github.io/rust-torrent-client/"
+    />
+    <link
+      rel="sitemap"
+      type="application/xml"
+      href="https://unknowusertest.github.io/rust-torrent-client/sitemap.xml"
+    />
+    <link rel="icon" href="assets/icon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="assets/icon.png" />
+    <link rel="stylesheet" href="styles.css" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="rusttorrentclient" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ru_RU" />
+    <meta property="og:title" content="rusttorrentclient — BitTorrent for Windows, written in Rust" />
+    <meta
+      property="og:description"
+      content="Torrents, magnet links and direct HTTP(S) downloads in one lightweight, portable Windows app. Open source. No ads. No telemetry."
+    />
+    <meta property="og:url" content="https://unknowusertest.github.io/rust-torrent-client/" />
+    <meta
+      property="og:image"
+      content="https://unknowusertest.github.io/rust-torrent-client/assets/og-cover.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="rusttorrentclient — BitTorrent for Windows, written in Rust. The main window with demo downloads."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="rusttorrentclient — BitTorrent for Windows in Rust" />
+    <meta
+      name="twitter:description"
+      content="Free, open-source and portable. Torrents, magnets and HTTP(S) downloads without ads or telemetry."
+    />
+    <meta
+      name="twitter:image"
+      content="https://unknowusertest.github.io/rust-torrent-client/assets/og-cover.png"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://unknowusertest.github.io/rust-torrent-client/#website",
+            "name": "rusttorrentclient",
+            "url": "https://unknowusertest.github.io/rust-torrent-client/",
+            "inLanguage": ["en", "ru"]
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://unknowusertest.github.io/rust-torrent-client/#app",
+            "name": "rusttorrentclient",
+            "alternateName": "rust-torrent-client",
+            "description": "A lightweight, portable BitTorrent and direct HTTP(S) download client for Windows, written in Rust with Tauri 2, Svelte 5 and librqbit.",
+            "url": "https://unknowusertest.github.io/rust-torrent-client/",
+            "sameAs": ["https://github.com/unknowusertest/rust-torrent-client"],
+            "applicationCategory": "UtilitiesApplication",
+            "applicationSubCategory": "BitTorrent client",
+            "operatingSystem": "Windows 10, Windows 11 (x64)",
+            "softwareVersion": "0.1.0",
+            "license": "https://www.apache.org/licenses/LICENSE-2.0",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "screenshot": "https://unknowusertest.github.io/rust-torrent-client/assets/screenshot.png",
+            "featureList": [
+              ".torrent files, magnet links and direct HTTP(S) downloads",
+              "Drag and drop .torrent files",
+              "Custom download folders and moving existing torrents",
+              "Pause, resume and crash recovery",
+              "Categories, search and multi-select",
+              "English and Russian interface",
+              "Flat and New Retro designs with light and dark themes"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://unknowusertest.github.io/rust-torrent-client/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Is rusttorrentclient free?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. rusttorrentclient is open source under the Apache License 2.0. There is no paid tier, advertising or account."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is it a portable torrent client?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. The Windows build is a single executable with no installer. Its runtime data is kept in the rust-torrent-data folder beside the application, with a fallback to LocalAppData if that folder is not writable."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can it download files by direct HTTP or HTTPS link?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Add an http:// or https:// URL as a direct download. HTTP downloads support pause, resume with Range requests, saved .part progress and recovery after restarting the app."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does rusttorrentclient collect telemetry?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. The app has no telemetry, advertising, accounts or bundled download catalog. It connects to trackers, DHT, peers and download servers needed for the tasks you add."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which Windows versions are supported?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Windows 10 and Windows 11 on x64. The app uses Tauri and WebView2, so the Microsoft Edge WebView2 Runtime is required; it is usually already installed."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container nav">
+        <a class="brand" href="./" aria-label="rusttorrentclient home">
+          <img src="assets/icon.png" width="36" height="36" alt="" />
+          <span>rusttorrentclient</span>
+        </a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#features">Features</a>
+          <a href="#screenshots">Screenshots</a>
+          <a href="#build">Build</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <a
+          class="lang-switch"
+          href="ru/"
+          hreflang="ru"
+          lang="ru"
+          aria-label="Switch to Russian"
+          >RU · Русский</a
+        >
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">Open source · Windows x64 · Portable</p>
+            <h1>BitTorrent for Windows, <span class="accent">written in Rust.</span></h1>
+            <p class="lead">
+              <strong>rusttorrentclient</strong> is a lightweight desktop client for
+              <code class="inline">.torrent</code> files, magnet links and direct HTTP(S)
+              downloads. One clean window, no installer, no ads and no telemetry.
+            </p>
+            <div class="actions">
+              <a
+                class="button button--primary"
+                href="https://github.com/unknowusertest/rust-torrent-client"
+                target="_blank"
+                rel="noopener"
+                >View source on GitHub <span aria-hidden="true">↗</span></a
+              >
+              <a class="button button--ghost" href="#features">Explore features</a>
+            </div>
+            <ul class="chips" aria-label="Technology stack">
+              <li>Rust</li>
+              <li>Tauri 2</li>
+              <li>Svelte 5</li>
+              <li>librqbit</li>
+              <li>Apache-2.0</li>
+            </ul>
+          </div>
+          <figure class="hero-shot">
+            <img
+              src="assets/screenshot.png"
+              width="1240"
+              height="760"
+              alt="rusttorrentclient main window in Flat Dark: four demo downloads in a centered table, with percentages above progress bars and visible category navigation."
+            />
+            <figcaption>Flat Dark — torrents, categories and live progress in one table.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="features" class="section section--tinted">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Why rusttorrentclient</p>
+            <h2>One small client for all your downloads</h2>
+            <p class="lead">
+              From a magnet link to a direct file URL, rusttorrentclient keeps the essentials
+              visible and leaves out the noise.
+            </p>
+          </div>
+
+          <div class="feature-grid">
+            <article class="feature">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 3v11m0 0 4-4m-4 4-4-4M4 18v2h16v-2" />
+                </svg>
+              </div>
+              <h3>Three download sources, one window</h3>
+              <p>
+                Add <code class="inline">.torrent</code> files, magnet links or direct HTTP(S)
+                URLs. You can also create a <code class="inline">.torrent</code> from a file or
+                folder and start seeding.
+              </p>
+            </article>
+
+            <article class="feature">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <rect x="4" y="4" width="16" height="16" rx="3" />
+                  <path d="M8 9h8M8 13h8M8 17h4" />
+                </svg>
+              </div>
+              <h3>Rust-powered and portable</h3>
+              <p>
+                A native librqbit engine and reqwest HTTP client under a Tauri 2 + Svelte 5
+                interface. One executable, no installer, settings stored next to the app.
+              </p>
+            </article>
+
+            <article class="feature">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 3v10m0 0 3.5-3.5M12 13 8.5 9.5" />
+                  <path d="M5 15v1.5A2.5 2.5 0 0 0 7.5 19h9a2.5 2.5 0 0 0 2.5-2.5V15" />
+                </svg>
+              </div>
+              <h3>Drag, drop, start</h3>
+              <p>
+                Drop one or many <code class="inline">.torrent</code> files onto the app and
+                they start downloading right away. Invalid files get a clear message.
+              </p>
+            </article>
+
+            <article class="feature">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4.2l1.8 2H19a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-10Z" />
+                </svg>
+              </div>
+              <h3>Folders under your control</h3>
+              <p>
+                Give every new download its own folder. For an existing torrent, click its
+                outlined path in the table to move it to an empty folder; the folder icon opens
+                Explorer.
+              </p>
+            </article>
+
+            <article class="feature">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M20 12a8 8 0 1 1-2.35-5.65" />
+                  <path d="M20 4v4h-4" />
+                </svg>
+              </div>
+              <h3>Resume that survives</h3>
+              <p>
+                Pause and resume any time. HTTP downloads continue from the current
+                <code class="inline">.part</code> bytes, torrent progress is restored, and
+                interrupted work comes back after a restart or forced shutdown.
+              </p>
+            </article>
+
+            <article class="feature">
+              <div class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <rect x="3.5" y="5" width="17" height="14" rx="2.5" />
+                  <path d="M3.5 10h17M9.5 10v9M15 10v9" />
+                </svg>
+              </div>
+              <h3>A table that works for you</h3>
+              <p>
+                Centered columns, percentages to two decimal places, a category tree, search,
+                multi-select, resizable columns and a remembered layout make long lists easy to
+                scan.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="screenshots" class="section">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Screenshots</p>
+            <h2>See it in action</h2>
+            <p class="lead">
+              Flat Dark and New Retro Dark are two of the four looks available out of the box.
+              Every screenshot below uses demo downloads.
+            </p>
+          </div>
+
+          <div class="gallery">
+            <figure class="shot shot--wide">
+              <img
+                src="assets/screenshot.png"
+                width="1240"
+                height="760"
+                alt="Flat Dark interface with four demo downloads, category counts and resizable column separators."
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>Flat Dark.</strong> A calm, centered table with percentages above the
+                progress bars and resizable column separators.
+              </figcaption>
+            </figure>
+
+            <figure class="shot">
+              <img
+                src="assets/new-retro-dark.png"
+                width="1240"
+                height="760"
+                alt="New Retro Dark interface with pixel-style typography and green highlights."
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>New Retro Dark.</strong> The same download workflow with a pixel-inspired
+                look.
+              </figcaption>
+            </figure>
+
+            <figure class="shot">
+              <img
+                src="assets/category-tree.png"
+                width="1240"
+                height="760"
+                alt="The Documents category expanded into a tree of its two downloads."
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>Category tree.</strong> Expand a category to see its downloads and jump
+                straight to the right row.
+              </figcaption>
+            </figure>
+
+            <figure class="shot shot--wide">
+              <img
+                src="assets/drag-drop.png"
+                width="1240"
+                height="760"
+                alt="Drag-and-drop overlay shown over the download area in rusttorrentclient."
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>Drop zone.</strong> Drag one or several <code class="inline">.torrent</code>
+                files into the window to add them immediately.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="privacy" class="section section--tinted">
+        <div class="container">
+          <div class="privacy-card">
+            <div>
+              <p class="eyebrow">Private by default</p>
+              <h2>No ads. No telemetry. No account.</h2>
+              <p class="lead">
+                rusttorrentclient does not bundle a content catalog, recommendations or
+                advertising. It connects only to the trackers, DHT, peers and servers needed for
+                the downloads you add.
+              </p>
+            </div>
+            <ul class="check-list">
+              <li>Settings, session state and download progress stay local.</li>
+              <li>
+                Portable profile in <code class="inline">rust-torrent-data</code> beside the
+                executable, with a LocalAppData fallback.
+              </li>
+              <li>No accounts, cloud sync, ads or analytics scripts in the app.</li>
+              <li>No bundled search or catalog of torrents — you choose what to download.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="details" class="section">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">At a glance</p>
+            <h2>What is under the hood</h2>
+          </div>
+          <dl class="facts">
+            <div class="fact">
+              <dt>Platform</dt>
+              <dd>Windows 10 / 11, x64</dd>
+            </div>
+            <div class="fact">
+              <dt>Distribution</dt>
+              <dd>Portable executable, no installer</dd>
+            </div>
+            <div class="fact">
+              <dt>Runtime</dt>
+              <dd>Microsoft Edge WebView2</dd>
+            </div>
+            <div class="fact">
+              <dt>Stack</dt>
+              <dd>Rust · Tauri 2 · Svelte 5 · librqbit · reqwest</dd>
+            </div>
+            <div class="fact">
+              <dt>Interface</dt>
+              <dd>English and Russian; light and dark; Flat and New Retro</dd>
+            </div>
+            <div class="fact">
+              <dt>License</dt>
+              <dd>Apache-2.0 · version 0.1.0</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="build" class="section section--tinted">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Build from source</p>
+            <h2>Run it locally</h2>
+            <p class="lead">
+              You need Node.js, npm, a Rust toolchain and the Tauri dependencies for Windows.
+            </p>
+          </div>
+<pre class="code-block"><code>git clone https://github.com/unknowusertest/rust-torrent-client.git
+cd rust-torrent-client\apps\desktop
+npm ci
+npm run build:exe</code></pre>
+          <p class="code-note">
+            The portable build appears at
+            <code class="inline">target\release\rusttorrentclient.exe</code>. Run the backend
+            checks with <code class="inline">cargo test --workspace</code> from the repository
+            root.
+          </p>
+        </div>
+      </section>
+
+      <section id="faq" class="section">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">FAQ</p>
+            <h2>Common questions</h2>
+          </div>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>Is rusttorrentclient free?</summary>
+              <div class="faq-body">
+                <p>
+                  Yes. It is open source under the Apache License 2.0. There is no paid tier,
+                  advertising or account.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Is it a portable torrent client?</summary>
+              <div class="faq-body">
+                <p>
+                  Yes. The Windows build is a single executable with no installer. Runtime data
+                  lives in <code class="inline">rust-torrent-data</code> beside the application,
+                  with a fallback to LocalAppData if that folder is not writable.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Can it download files by direct HTTP or HTTPS link?</summary>
+              <div class="faq-body">
+                <p>
+                  Yes. Add an <code class="inline">http://</code> or
+                  <code class="inline">https://</code> URL as a direct download. HTTP downloads
+                  support pause, resume with Range requests, saved <code class="inline">.part</code>
+                  progress and recovery after restarting the app.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Does rusttorrentclient collect telemetry?</summary>
+              <div class="faq-body">
+                <p>
+                  No. The app has no telemetry, advertising, accounts or bundled download
+                  catalog. It connects to trackers, DHT, peers and download servers needed for
+                  the tasks you add.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Which Windows versions are supported?</summary>
+              <div class="faq-body">
+                <p>
+                  Windows 10 and Windows 11 on x64. The app uses Tauri and WebView2, so the
+                  Microsoft Edge WebView2 Runtime is required; it is usually already installed.
+                </p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Can I move an existing torrent to another folder?</summary>
+              <div class="faq-body">
+                <p>
+                  Yes. Click the outlined path of a torrent in the table and choose an empty
+                  destination folder. Files are moved and the torrent keeps its state. Direct
+                  HTTP downloads are not relocatable yet.
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-row">
+        <span>© 2026 rusttorrentclient contributors · Apache-2.0</span>
+        <div class="footer-links">
+          <a href="https://github.com/unknowusertest/rust-torrent-client">GitHub</a>
+          <a
+            href="https://github.com/unknowusertest/rust-torrent-client/blob/main/LICENSE"
+            >License</a
+          >
+          <a href="sitemap.xml">Sitemap</a>
+          <a href="ru/" hreflang="ru" lang="ru">Русский</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
