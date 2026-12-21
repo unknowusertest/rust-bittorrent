@@ -974,7 +974,10 @@
       </button>
     </div>
 
-    <div class="folder-control" title={snapshot?.downloadDir ?? ''}>
+    <div
+      class="folder-control"
+      title={snapshot ? `${snapshot.downloadDir}\n${$t('folder.changeTitle')}` : ''}
+    >
       <span class="folder-control__label">{$t('folder.label')}</span>
       <span class="folder-control__path">{snapshot?.downloadDir ?? $t('folder.loading')}</span>
       <button

@@ -90,7 +90,7 @@ export function formatSizePair(
     Number.isFinite(downloaded) && (total > 0 || downloaded > 0)
       ? formatBytes(downloaded, locale)
       : '—';
-  return `${totalText} / ${downloadedText}`;
+  return `${downloadedText} / ${totalText}`;
 }
 
 const percentFormats = new Map<Locale, Intl.NumberFormat>();

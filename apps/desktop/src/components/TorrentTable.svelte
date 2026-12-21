@@ -679,7 +679,7 @@
     left: 4px;
     width: 1px;
     content: '';
-    background: var(--accent-line);
+    background: var(--retro-table-divider, var(--accent-line));
     transition:
       background-color 140ms ease,
       box-shadow 140ms ease;
@@ -688,7 +688,7 @@
   .col-resizer:hover::before,
   .col-resizer.is-active::before,
   .col-resizer:focus-visible::before {
-    background: var(--accent);
+    background: var(--retro-table-divider-hover, var(--accent));
     box-shadow: 0 0 0 1px var(--accent-soft);
   }
 
