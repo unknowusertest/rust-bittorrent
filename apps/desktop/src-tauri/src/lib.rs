@@ -1,5 +1,6 @@
 mod commands;
 mod engine;
+mod file_association;
 mod i18n;
 
 use engine::{CloseBehavior, EngineState};
@@ -102,6 +103,7 @@ pub fn run() {
                     data_dir.display()
                 )
             })?;
+            file_association::ensure_torrent_file_icon(&data_dir);
 
             let state = tauri::async_runtime::block_on(EngineState::initialize())
                 .map_err(|error| format!("Не удалось запустить движок: {error:#}"))?;
