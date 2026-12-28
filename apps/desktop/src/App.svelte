@@ -14,7 +14,7 @@
     tr,
     type Locale,
   } from './lib/i18n';
-  import retroIcon from './assets/retro-icon.svg';
+  import brandLogo from './assets/rust-bt-logo.png';
   import {
     applyTheme,
     initialTheme,
@@ -724,7 +724,7 @@
   <header class="app-header neu-raised">
     <div class="brand">
       <span class="brand__mark" aria-hidden="true">
-        <img src={retroIcon} alt="" draggable="false" />
+        <img src={brandLogo} alt="" draggable="false" />
       </span>
       <span class="brand__text">
         <span class="brand__name">rusttorrentclient</span>
@@ -1241,15 +1241,15 @@
   .brand__mark {
     display: block;
     flex: 0 0 auto;
-    width: 42px;
-    height: 42px;
+    width: 48px;
+    height: 48px;
   }
 
   .brand__mark img {
     display: block;
     width: 100%;
     height: 100%;
-    image-rendering: pixelated;
+    object-fit: contain;
   }
 
   .brand__text {

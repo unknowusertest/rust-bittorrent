@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import retroIcon from '../assets/retro-icon.svg';
+  import brandLogo from '../assets/rust-bt-logo.png';
   import { t } from '../lib/i18n';
 
   interface Props {
@@ -26,7 +26,7 @@
 >
   <div class="about-dialog__panel neu-raised">
     <span class="brand-mark" aria-hidden="true">
-      <img src={retroIcon} alt="" draggable="false" />
+      <img src={brandLogo} alt="" draggable="false" />
     </span>
     <h2 id="about-title">rusttorrentclient</h2>
     <p class="about-dialog__version">{$t('about.version', { version })}</p>
@@ -65,8 +65,8 @@
 
   .brand-mark {
     display: block;
-    width: 46px;
-    height: 46px;
+    width: 52px;
+    height: 52px;
     margin-bottom: 16px;
   }
 
@@ -74,7 +74,7 @@
     display: block;
     width: 100%;
     height: 100%;
-    image-rendering: pixelated;
+    object-fit: contain;
   }
 
   .about-dialog h2 {

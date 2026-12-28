@@ -1,161 +1,109 @@
 #!/usr/bin/env python3
-"""Render the rusttorrentclient retro app/tray icons and the matching SVG mark.
+"""Render the rusttorrentclient app/tray/site icons and header logo.
 
-The icon is a 16x16 pixel-art badge: flat dark brand green, dark pixel border,
-white "RT" and a down arrow. The same pixel grid is written as a crisp SVG
-for the header and the About dialog, so application, taskbar, tray and menu
-icons all stay identical.
+The source artwork is ``apps/desktop/src-tauri/icons/rust-bt-logo-source.png``:
+a dark-green hexagon with an orange gear and a green ``RbT`` + download mark.
+The white area outside the hexagon becomes transparent, the artwork is cropped
+to its silhouette, and a square transparent canvas becomes the app icon master.
 
-Requirements: Python 3 and Pillow.
+Outputs:
+  apps/desktop/src-tauri/icons/{32x32.png,128x128.png,128x128@2x.png,icon.ico,tray-32.rgba}
+  apps/desktop/src/assets/rust-bt-logo.png
+  site/assets/icon.png and site/assets/icon.ico
+
+Requirements: Python 3, Pillow and NumPy.
 Usage:
-    python scripts/render-icons.py [output-dir]
-
-By default the generated icons are written to
-apps/desktop/src-tauri/icons and the SVG to
-apps/desktop/src/assets/retro-icon.svg.
+    python scripts/render-icons.py
 """
 
 from __future__ import annotations
 
-import sys
+from collections import deque
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
-GRID = 16
-BRAND_GREEN = (38, 57, 47, 255)
-INK = (27, 42, 31, 255)
-WHITE = (255, 255, 255, 255)
 
-# Pixel glyphs. "#" is the white foreground; "." leaves the green background.
-LETTER_R = (
-    "###.",
-    "#..#",
-    "#..#",
-    "###.",
-    "#.#.",
-    "#..#",
-)
-LETTER_T = (
-    "####",
-    ".##.",
-    ".##.",
-    ".##.",
-)
-DOWN_ARROW = (
-    "..#..",
-    "..#..",
-    "..#..",
-    "..#..",
-    "..#..",
-    "..#..",
-    "..#..",
-    "#.#.#",
-    ".###.",
-    "..#..",
-)
+ROOT = Path(__file__).resolve().parent.parent
+ICON_DIR = ROOT / "apps" / "desktop" / "src-tauri" / "icons"
+SOURCE = ICON_DIR / "rust-bt-logo-source.png"
+UI_LOGO = ROOT / "apps" / "desktop" / "src" / "assets" / "rust-bt-logo.png"
+SITE_ASSETS = ROOT / "site" / "assets"
+ICO_SIZES = (16, 20, 24, 32, 40, 48, 64, 96, 128, 256)
 
 
-def _pixels() -> list[list[tuple[int, int, int, int]]]:
-    pixels = [[BRAND_GREEN] * GRID for _ in range(GRID)]
-    for index in range(GRID):
-        pixels[0][index] = INK
-        pixels[GRID - 1][index] = INK
-        pixels[index][0] = INK
-        pixels[index][GRID - 1] = INK
+def remove_white_exterior(source: Image.Image) -> Image.Image:
+    """Make only the white region connected to the image edge transparent."""
+    rgba = np.array(source.convert("RGBA"))
+    rgb = rgba[:, :, :3].astype(np.int16)
+    height, width = rgb.shape[:2]
+    light = rgb.min(axis=2) >= 238
+    outside = np.zeros((height, width), dtype=bool)
+    queue: deque[tuple[int, int]] = deque()
+    seeds = ((0, 0), (0, width - 1), (height - 1, 0), (height - 1, width - 1))
+    for y, x in seeds:
+        if light[y, x] and not outside[y, x]:
+            outside[y, x] = True
+            queue.append((y, x))
+    while queue:
+        y, x = queue.popleft()
+        for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+            if 0 <= ny < height and 0 <= nx < width and light[ny, nx] and not outside[ny, nx]:
+                outside[ny, nx] = True
+                queue.append((ny, nx))
 
-    def stamp(left: int, top: int, pattern: tuple[str, ...]) -> None:
-        for row_offset, row in enumerate(pattern):
-            for column_offset, cell in enumerate(row):
-                if cell == "#":
-                    pixels[top + row_offset][left + column_offset] = WHITE
-
-    stamp(2, 2, LETTER_R)
-    stamp(2, 9, LETTER_T)
-    stamp(9, 2, DOWN_ARROW)
-    return pixels
-
-
-def _image(pixels: list[list[tuple[int, int, int, int]]]) -> Image.Image:
-    image = Image.new("RGBA", (GRID, GRID))
-    for y, row in enumerate(pixels):
-        for x, color in enumerate(row):
-            image.putpixel((x, y), color)
-    return image
-
-
-def _resize(master: Image.Image, size: int) -> Image.Image:
-    return master.resize((size, size), Image.Resampling.NEAREST)
-
-
-def _svg(pixels: list[list[tuple[int, int, int, int]]]) -> str:
-    colors: dict[tuple[int, int, int, int], str] = {}
-
-    def fill(color: tuple[int, int, int, int]) -> str:
-        if color not in colors:
-            colors[color] = f"#{color[0]:02x}{color[1]:02x}{color[2]:02x}"
-        return colors[color]
-
-    rects: list[str] = []
-    for y, row in enumerate(pixels):
-        x = 0
-        while x < GRID:
-            color = row[x]
-            end = x + 1
-            while end < GRID and row[end] == color:
-                end += 1
-            rects.append(
-                f'    <rect x="{x}" y="{y}" width="{end - x}" height="1" fill="{fill(color)}"/>'
-            )
-            x = end
-
-    lines = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" '
-        'viewBox="0 0 16 16" shape-rendering="crispEdges">',
-        *rects,
-        "</svg>",
-        "",
-    ]
-    return "\n".join(lines)
+    rgba[outside, 3] = 0
+    # The hexagon outline is dark green. Use it as the RGB under transparent
+    # pixels so downsampling never creates a white fringe around the mark.
+    rgba[outside, :3] = (39, 74, 66)
+    image = Image.fromarray(rgba, "RGBA")
+    bbox = image.getchannel("A").getbbox()
+    if not bbox:
+        raise ValueError("logo artwork has no visible pixels")
+    return image.crop(bbox)
 
 
-def render_icons(output_dir: Path, svg_output: Path) -> None:
-    output_dir.mkdir(parents=True, exist_ok=True)
-    pixels = _pixels()
-    master = _image(pixels)
-    assets = {
-        "32x32.png": _resize(master, 32),
-        "128x128.png": _resize(master, 128),
-        "128x128@2x.png": _resize(master, 256),
-    }
-    for name, image in assets.items():
-        image.save(output_dir / name)
+def square_master(logo: Image.Image) -> Image.Image:
+    width, height = logo.size
+    side = max(width, height)
+    master = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    master.alpha_composite(logo, ((side - width) // 2, (side - height) // 2))
+    return master
 
-    tray = assets["32x32.png"].convert("RGBA")
-    (output_dir / "tray-32.rgba").write_bytes(tray.tobytes())
 
-    ico_sizes = (16, 32, 48, 64, 128, 256)
-    ico_frames = [_resize(master, size) for size in ico_sizes if size != 256]
-    ico_master = _resize(master, 256)
-    ico_master.save(
-        output_dir / "icon.ico",
+def write_ico(frames: dict[int, Image.Image], output: Path) -> None:
+    frames[256].save(
+        output,
         format="ICO",
-        sizes=[(size, size) for size in ico_sizes],
-        append_images=ico_frames,
+        sizes=[(size, size) for size in ICO_SIZES],
+        append_images=[frames[size] for size in ICO_SIZES if size != 256],
     )
-
-    svg_output.parent.mkdir(parents=True, exist_ok=True)
-    svg_output.write_text(_svg(pixels), encoding="utf-8")
 
 
 def main() -> int:
-    project_root = Path(__file__).resolve().parent.parent
-    default_output = project_root / "apps" / "desktop" / "src-tauri" / "icons"
-    svg_output = project_root / "apps" / "desktop" / "src" / "assets" / "retro-icon.svg"
-    output = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else default_output
-    render_icons(output, svg_output)
-    print(f"Generated icons in {output}")
-    print(f"Generated brand SVG at {svg_output}")
+    logo = remove_white_exterior(Image.open(SOURCE))
+    master = square_master(logo)
+    frames = {
+        size: master.resize((size, size), Image.Resampling.LANCZOS)
+        for size in ICO_SIZES
+    }
+
+    ICON_DIR.mkdir(parents=True, exist_ok=True)
+    UI_LOGO.parent.mkdir(parents=True, exist_ok=True)
+    SITE_ASSETS.mkdir(parents=True, exist_ok=True)
+
+    logo.save(UI_LOGO, optimize=True)
+    frames[32].save(ICON_DIR / "32x32.png")
+    frames[128].save(ICON_DIR / "128x128.png")
+    frames[256].save(ICON_DIR / "128x128@2x.png")
+    (ICON_DIR / "tray-32.rgba").write_bytes(frames[32].tobytes())
+    write_ico(frames, ICON_DIR / "icon.ico")
+    frames[256].save(SITE_ASSETS / "icon.png")
+    write_ico(frames, SITE_ASSETS / "icon.ico")
+
+    print(f"Generated app/tray/site icons from {SOURCE}")
+    print(f"Generated transparent UI logo at {UI_LOGO} ({logo.width}x{logo.height})")
     return 0
 
 
